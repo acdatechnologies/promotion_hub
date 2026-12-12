@@ -1,0 +1,183 @@
+import type { CSSProperties } from "react";
+import { ArrowRight, ArrowUpRight, Play, Sparkles, TrendingUp } from "lucide-react";
+
+import { Eyebrow, PillLink, Sparkle } from "./shared";
+
+export function Hero() {
+  return (
+    <section id="home" className="relative isolate overflow-hidden">
+      <div className="glow pulse-glow -top-24 right-[-10%] -z-10 size-[42rem] opacity-70" aria-hidden="true" />
+      <div className="glow pulse-glow bottom-[-30%] left-[-15%] -z-10 size-[30rem] opacity-40" aria-hidden="true" />
+      <div
+        className="spin-slow absolute top-24 right-[8%] -z-10 hidden size-[34rem] rounded-full border border-amber/30 lg:block"
+        aria-hidden="true"
+      >
+        <span className="absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rounded-full bg-primary shadow-icon" />
+      </div>
+      <div
+        className="spin-reverse-slow absolute top-40 right-[14%] -z-10 hidden size-[22rem] rounded-full border border-dashed border-amber/35 lg:block"
+        aria-hidden="true"
+      >
+        <span className="absolute -bottom-1.5 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-amber" />
+      </div>
+
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-14 pb-20 sm:px-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:pt-24 lg:pb-32">
+        <div className="relative">
+          <Sparkle className="sparkle-twinkle absolute -top-8 left-[62%] size-6" />
+          <div className="hero-enter" style={{ "--delay": "0ms" } as CSSProperties}>
+            <Eyebrow>Your Neighborhood Social Media Partner</Eyebrow>
+          </div>
+          <h1
+            className="hero-enter mt-6 text-[2.9rem] leading-[0.98] font-extrabold tracking-tight sm:text-7xl xl:text-[5.5rem]"
+            style={{ "--delay": "90ms" } as CSSProperties}
+          >
+            Make Your <span className="serif-accent">Brand</span>
+            <br />
+            <span className="relative inline-block">
+              <span className="serif-accent relative z-10">Impossible</span>
+              <span
+                className="highlight-sweep absolute inset-x-0 bottom-[0.12em] -z-0 h-[0.32em] rounded-full bg-primary"
+                aria-hidden="true"
+              />
+            </span>{" "}
+            to Ignore.
+          </h1>
+          <p
+            className="hero-enter mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground"
+            style={{ "--delay": "180ms" } as CSSProperties}
+          >
+            We help businesses grow their digital presence through creative video production,
+            strategic content planning and professional social media management.
+          </p>
+          <div
+            className="hero-enter mt-9 flex flex-wrap gap-3"
+            style={{ "--delay": "270ms" } as CSSProperties}
+          >
+            <PillLink href="#services" className="btn-sheen px-7 py-3.5 text-base">
+              Explore Our Services <ArrowRight className="size-4" />
+            </PillLink>
+            <PillLink href="#contact" variant="ink" className="btn-sheen px-7 py-3.5 text-base">
+              Get Started <ArrowUpRight className="size-4" />
+            </PillLink>
+          </div>
+          <p
+            className="hero-enter mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold tracking-wide text-foreground/70"
+            style={{ "--delay": "360ms" } as CSSProperties}
+          >
+            <span>Plan</span>
+            <span className="text-amber">+</span>
+            <span>Create</span>
+            <span className="text-amber">+</span>
+            <span>Publish</span>
+            <span className="text-amber">+</span>
+            <span>Measure</span>
+          </p>
+        </div>
+
+        {/* Layered 3D Brand Showcase */}
+        <div
+          className="hero-enter relative mx-auto aspect-square w-full max-w-[29rem] lg:max-w-none"
+          style={{ "--delay": "160ms" } as CSSProperties}
+        >
+          <Sparkle className="sparkle-twinkle absolute top-3 left-4 z-20 size-6" />
+          <Sparkle
+            className="sparkle-twinkle absolute right-6 bottom-12 z-20 size-4 text-amber"
+            style={{ animationDelay: "1.2s" } as CSSProperties}
+          />
+
+          {/* Central Dark Glass Studio Card */}
+          <div className="absolute inset-x-10 top-14 bottom-12 z-10 flex flex-col justify-between rounded-[2.25rem] border border-ink/10 bg-ink p-6 text-background shadow-lift sm:inset-x-14 sm:p-7">
+            <div className="flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full bg-background/10 px-3 py-1 text-xs font-semibold tracking-wide text-primary">
+                <span className="size-2 animate-pulse rounded-full bg-primary" />
+                Studio Active
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-background/70">
+                <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+                Reels &amp; Shorts
+              </span>
+            </div>
+
+            {/* Animated Growth Bars */}
+            <div className="my-auto py-4">
+              <div className="flex items-end justify-between gap-2.5 px-1">
+                {[38, 54, 46, 72, 65, 92, 100].map((height, idx) => (
+                  <div key={idx} className="flex flex-1 flex-col items-center gap-1.5">
+                    <div
+                      className="bar-grow w-full rounded-t-xl bg-gradient-to-t from-amber via-primary to-sun-soft"
+                      style={
+                        {
+                          height: `${height * 1.15}px`,
+                          "--delay": `${260 + idx * 70}ms`,
+                        } as CSSProperties
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 h-px w-full bg-background/15" />
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-background/8 px-4 py-3 backdrop-blur-sm">
+              <div>
+                <p className="text-[11px] font-medium tracking-wider text-background/60 uppercase">
+                  Monthly Reach
+                </p>
+                <p className="text-xl font-extrabold tracking-tight text-background">
+                  +340% <span className="serif-accent text-primary">Growth</span>
+                </p>
+              </div>
+              <span className="grid size-10 place-items-center rounded-full bg-primary text-ink shadow-icon">
+                <TrendingUp className="size-5" aria-hidden="true" />
+              </span>
+            </div>
+          </div>
+
+          {/* Floating 3D Megaphone (top-left) */}
+          <img
+            src="/images/promo-3d-megaphone.jpg"
+            alt="3D golden megaphone"
+            width={500}
+            height={500}
+            fetchPriority="high"
+            style={{ "--tilt": "-10deg" } as CSSProperties}
+            className="float-slow pointer-events-none absolute -top-4 -left-4 z-20 aspect-square w-36 mix-blend-multiply sm:-top-6 sm:-left-6 sm:w-44 lg:w-48"
+          />
+
+          {/* Floating 3D Play Button (top-right) */}
+          <img
+            src="/images/promo-3d-play.jpg"
+            alt="3D golden video play button"
+            width={500}
+            height={500}
+            fetchPriority="high"
+            style={{ "--tilt": "10deg" } as CSSProperties}
+            className="float-delayed pointer-events-none absolute top-2 -right-4 z-20 aspect-square w-32 mix-blend-multiply sm:top-0 sm:-right-6 sm:w-40"
+          />
+
+          {/* Floating 3D Heart Bubble (bottom-left) */}
+          <img
+            src="/images/promo-3d-heart.jpg"
+            alt="3D golden social engagement heart"
+            width={500}
+            height={500}
+            fetchPriority="high"
+            style={{ "--tilt": "-6deg" } as CSSProperties}
+            className="float-delayed pointer-events-none absolute -bottom-4 -left-2 z-20 aspect-square w-32 mix-blend-multiply sm:-bottom-6 sm:left-0 sm:w-40"
+          />
+
+          {/* Floating Mini Reel Pill (bottom-right) */}
+          <div className="float-slow absolute right-0 bottom-2 z-20 flex items-center gap-2.5 rounded-full border border-border bg-card/95 px-4 py-2.5 shadow-lift backdrop-blur-md sm:right-2 sm:bottom-4">
+            <span className="grid size-8 place-items-center rounded-full bg-primary text-ink">
+              <Play className="size-3.5 fill-current" aria-hidden="true" />
+            </span>
+            <div className="pr-1">
+              <p className="text-xs font-bold leading-none text-foreground">4K Video Shoot</p>
+              <p className="mt-1 text-[11px] leading-none text-muted-foreground">Script to Publish</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

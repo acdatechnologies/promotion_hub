@@ -1,0 +1,95 @@
+import { useId, type ComponentProps, type ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
+
+const LOGO_ARROW_PATH =
+  "M 8 73 C 28 69 42 58 47 46 L 39 44 C 35 43 35 38 39 37 L 76 29 C 80 28 83 31 83 35 L 84 68 C 84 73 79 74 76 71 L 70 64 C 68 62 65 63 63 66 C 52 80 34 86 12 84 Z";
+
+export function BrandMark({ className }: { className?: string }) {
+  const clipId = useId();
+  return (
+    <span
+      className={cn("inline-flex size-10 shrink-0 items-center justify-center rounded-full shadow-icon", className)}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 100 100" className="size-full">
+        <defs>
+          <clipPath id={clipId}>
+            <circle cx="50" cy="50" r="46.2" />
+          </clipPath>
+        </defs>
+        <circle cx="50" cy="50" r="47" fill="#FCE000" stroke="#D6B200" strokeWidth="1.6" />
+        <g clipPath={`url(#${clipId})`}>
+          <path d={LOGO_ARROW_PATH} fill="#4D4D4D" transform="translate(2.3, 2.2)" />
+          <path d={LOGO_ARROW_PATH} fill="#FFFFFF" />
+        </g>
+      </svg>
+    </span>
+  );
+}
+
+const pillBase =
+  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60";
+
+const pillVariants = {
+  sun: "bg-primary text-primary-foreground shadow-soft hover:shadow-lift",
+  ink: "bg-ink text-background shadow-soft hover:shadow-lift",
+  outline: "border border-ink/15 bg-card/70 text-foreground hover:border-ink/40 hover:bg-card",
+} as const;
+
+export function pillClass(variant: keyof typeof pillVariants = "sun", className?: string) {
+  return cn(pillBase, pillVariants[variant], className);
+}
+
+export function PillLink({
+  variant = "sun",
+  className,
+  ...props
+}: ComponentProps<"a"> & { variant?: keyof typeof pillVariants }) {
+  return <a className={pillClass(variant, className)} {...props} />;
+}
+
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p
+      className={cn(
+        "inline-flex items-center gap-2 text-xs font-semibold tracking-[0.22em] text-muted-foreground uppercase",
+        className,
+      )}
+    >
+      <span className="h-px w-8 bg-amber" aria-hidden="true" />
+      {children}
+    </p>
+  );
+}
+
+export function SectionHeading({
+  eyebrow,
+  children,
+  sub,
+  align = "center",
+}: {
+  eyebrow: string;
+  children: ReactNode;
+  sub?: string;
+  align?: "center" | "left";
+}) {
+  return (
+    <div className={cn("reveal max-w-3xl", align === "center" && "mx-auto text-center")}>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 className="mt-4 text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+        {children}
+      </h2>
+      {sub ? <p className="mt-5 text-lg text-muted-foreground">{sub}</p> : null}
+    </div>
+  );
+}
+
+/** Four-point sparkle used as a decorative star. */
+export function Sparkle({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={cn("text-gold", className)} fill="currentColor" aria-hidden="true">
+      <path d="M12 0c.9 6.6 4.5 10.2 12 12-7.5 1.8-11.100 5.400-12 12-.9-6.600-4.5-10.200-12-12C7.5 10.200 11.100 6.600 12 0z" />
+    </svg>
+  );
+}
