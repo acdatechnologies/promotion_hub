@@ -148,21 +148,20 @@ type CharacterPose = {
 };
 
 /**
- * Sculpted human-proportioned torso using LatheGeometry:
- * waist flare -> tapered ribcage -> broad chest -> sloped shoulders -> neck base.
+ * Sculpted relaxed-fit human torso matching the reference 3D character:
+ * straight relaxed hem -> smooth chest -> seamless sloped shoulders -> short neck base.
  */
 function createHumanTorsoGeometry() {
   const pts = [
     new THREE.Vector2(0.01, 0.0),
-    new THREE.Vector2(0.145, 0.02),
-    new THREE.Vector2(0.135, 0.11), // natural waist taper
-    new THREE.Vector2(0.155, 0.22), // mid ribcage
-    new THREE.Vector2(0.182, 0.34), // chest breadth
-    new THREE.Vector2(0.172, 0.43), // upper shoulder slope
-    new THREE.Vector2(0.072, 0.49), // neck collar base
-    new THREE.Vector2(0.01, 0.5),
+    new THREE.Vector2(0.162, 0.015), // relaxed hem
+    new THREE.Vector2(0.164, 0.16),  // straight relaxed torso
+    new THREE.Vector2(0.172, 0.34),  // soft chest
+    new THREE.Vector2(0.158, 0.43),  // seamless shoulder slope
+    new THREE.Vector2(0.068, 0.48),  // collar base
+    new THREE.Vector2(0.01, 0.49),
   ];
-  const geo = new THREE.LatheGeometry(pts, 24);
+  const geo = new THREE.LatheGeometry(pts, 28);
   geo.computeVertexNormals();
   return geo;
 }
@@ -320,7 +319,7 @@ function StylizedCharacter({
                   depthWrite={false}
                   roughness={0.5}
                   emissive="#fce000"
-                  emissiveMap={hoodieBackTex ?? undefined}
+                  emissiveMap={hoodieBackTex}
                   emissiveIntensity={0.22}
                 />
               </mesh>
@@ -369,73 +368,91 @@ function StylizedCharacter({
             </>
           ) : null}
 
-          {/* Left & Right Natural Elbow-Jointed Arms (cuffs at WRIST, not elbow) */}
-          <group ref={leftArmRef} position={[-0.195, 0.42, 0]}>
-            <mesh position={[0.015, -0.01, 0]} castShadow>
-              <sphereGeometry args={[0.062, 14, 14]} />
-              <meshStandardMaterial color={appearance.topColor} roughness={0.64} />
+          {/* Left & Right Seamless Arms with Elbow & Fingered Hands (matching reference) */}
+          <group ref={leftArmRef} position={[-0.172, 0.405, 0]}>
+            <mesh position={[0, -0.1, 0]} castShadow>
+              <capsuleGeometry args={[0.058, 0.16, 10, 16]} />
+              <meshStandardMaterial color={appearance.topColor} roughness={0.7} />
             </mesh>
-            <mesh position={[0, -0.11, 0]} castShadow>
-              <capsuleGeometry args={[0.052, 0.14, 8, 14]} />
-              <meshStandardMaterial color={appearance.topColor} roughness={0.64} />
-            </mesh>
-            <group ref={leftElbowRef} position={[0, -0.21, 0]}>
-              <mesh position={[0, -0.1, 0]} castShadow>
-                <capsuleGeometry args={[0.044, 0.15, 8, 14]} />
+            <group ref={leftElbowRef} position={[0, -0.2, 0]}>
+              <mesh position={[0, -0.095, 0]} castShadow>
+                <capsuleGeometry args={[0.048, 0.15, 10, 16]} />
                 <meshStandardMaterial
                   color={appearance.isHoodie || appearance.isSuit ? appearance.topColor : appearance.skin}
-                  roughness={0.64}
+                  roughness={0.7}
                 />
               </mesh>
               {/* Wrist cuff */}
-              <mesh position={[0, -0.185, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-                <torusGeometry args={[0.042, 0.009, 8, 16]} />
-                <meshStandardMaterial color={cuffColor} roughness={0.6} />
+              <mesh position={[0, -0.178, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+                <torusGeometry args={[0.044, 0.009, 8, 16]} />
+                <meshStandardMaterial color={cuffColor} roughness={0.65} />
               </mesh>
-              <mesh position={[0, -0.23, 0.01]} scale={[0.88, 1.15, 0.72]} castShadow>
-                <sphereGeometry args={[0.045, 14, 14]} />
-                <meshStandardMaterial color={appearance.skin} roughness={0.58} />
-              </mesh>
+              {/* Sculpted Hand + Fingers + Thumb */}
+              <group position={[0, -0.215, 0.01]}>
+                <mesh scale={[0.85, 1.0, 0.65]} castShadow>
+                  <sphereGeometry args={[0.038, 12, 12]} />
+                  <meshStandardMaterial color={appearance.skin} roughness={0.72} />
+                </mesh>
+                {[-0.018, -0.006, 0.006, 0.018].map((fx, fi) => (
+                  <mesh key={fi} position={[fx, -0.032, 0]} castShadow>
+                    <capsuleGeometry args={[0.007, 0.022, 4, 6]} />
+                    <meshStandardMaterial color={appearance.skin} roughness={0.72} />
+                  </mesh>
+                ))}
+                <mesh position={[0.028, -0.012, 0.014]} rotation={[0, 0, -0.5]} castShadow>
+                  <capsuleGeometry args={[0.0075, 0.018, 4, 6]} />
+                  <meshStandardMaterial color={appearance.skin} roughness={0.72} />
+                </mesh>
+              </group>
             </group>
           </group>
 
-          <group ref={rightArmRef} position={[0.195, 0.42, 0]}>
-            <mesh position={[-0.015, -0.01, 0]} castShadow>
-              <sphereGeometry args={[0.062, 14, 14]} />
-              <meshStandardMaterial color={appearance.topColor} roughness={0.64} />
+          <group ref={rightArmRef} position={[0.172, 0.405, 0]}>
+            <mesh position={[0, -0.1, 0]} castShadow>
+              <capsuleGeometry args={[0.058, 0.16, 10, 16]} />
+              <meshStandardMaterial color={appearance.topColor} roughness={0.7} />
             </mesh>
-            <mesh position={[0, -0.11, 0]} castShadow>
-              <capsuleGeometry args={[0.052, 0.14, 8, 14]} />
-              <meshStandardMaterial color={appearance.topColor} roughness={0.64} />
-            </mesh>
-            <group ref={rightElbowRef} position={[0, -0.21, 0]}>
-              <mesh position={[0, -0.1, 0]} castShadow>
-                <capsuleGeometry args={[0.044, 0.15, 8, 14]} />
+            <group ref={rightElbowRef} position={[0, -0.2, 0]}>
+              <mesh position={[0, -0.095, 0]} castShadow>
+                <capsuleGeometry args={[0.048, 0.15, 10, 16]} />
                 <meshStandardMaterial
                   color={appearance.isHoodie || appearance.isSuit ? appearance.topColor : appearance.skin}
-                  roughness={0.64}
+                  roughness={0.7}
                 />
               </mesh>
               {/* Wrist cuff */}
-              <mesh position={[0, -0.185, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-                <torusGeometry args={[0.042, 0.009, 8, 16]} />
-                <meshStandardMaterial color={cuffColor} roughness={0.6} />
+              <mesh position={[0, -0.178, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+                <torusGeometry args={[0.044, 0.009, 8, 16]} />
+                <meshStandardMaterial color={cuffColor} roughness={0.65} />
               </mesh>
-              <mesh position={[0, -0.23, 0.01]} scale={[0.88, 1.15, 0.72]} castShadow>
-                <sphereGeometry args={[0.045, 14, 14]} />
-                <meshStandardMaterial color={appearance.skin} roughness={0.58} />
-              </mesh>
+              {/* Sculpted Hand + Fingers + Thumb */}
+              <group position={[0, -0.215, 0.01]}>
+                <mesh scale={[0.85, 1.0, 0.65]} castShadow>
+                  <sphereGeometry args={[0.038, 12, 12]} />
+                  <meshStandardMaterial color={appearance.skin} roughness={0.72} />
+                </mesh>
+                {[-0.018, -0.006, 0.006, 0.018].map((fx, fi) => (
+                  <mesh key={fi} position={[fx, -0.032, 0]} castShadow>
+                    <capsuleGeometry args={[0.007, 0.022, 4, 6]} />
+                    <meshStandardMaterial color={appearance.skin} roughness={0.72} />
+                  </mesh>
+                ))}
+                <mesh position={[-0.028, -0.012, 0.014]} rotation={[0, 0, 0.5]} castShadow>
+                  <capsuleGeometry args={[0.0075, 0.018, 4, 6]} />
+                  <meshStandardMaterial color={appearance.skin} roughness={0.72} />
+                </mesh>
+              </group>
             </group>
           </group>
 
-          {/* Smooth Neck */}
-          <mesh position={[0, 0.53, 0]} castShadow>
-            <cylinderGeometry args={[0.048, 0.058, 0.1, 14]} />
-            <meshStandardMaterial color={appearance.skin} roughness={0.58} />
+          {/* Natural Short Neck (matching reference proportions) */}
+          <mesh position={[0, 0.5, 0]} castShadow>
+            <cylinderGeometry args={[0.046, 0.056, 0.065, 14]} />
+            <meshStandardMaterial color={appearance.skin} roughness={0.72} />
           </mesh>
 
           {/* Pixar/Clay-Style Rounded Expressive Head */}
-          <group ref={headRef} position={[0, 0.72, 0]}>
+          <group ref={headRef} position={[0, 0.67, 0]}>
             {/* Main smooth oval head */}
             <mesh scale={[0.94, 1.08, 0.94]} castShadow>
               <sphereGeometry args={[0.148, 24, 24]} />
