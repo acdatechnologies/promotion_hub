@@ -189,6 +189,48 @@ export const packageFaqs = [
   },
 ] as const;
 
+export const homeMetrics = [
+  { value: "16+", label: "Local Industries", detail: "Clinics, textiles, jewellery & more" },
+  { value: "8–24", label: "Videos / Month", detail: "Consistent weekly reels & shorts" },
+  { value: "Tamil & Eng", label: "Scripts & Captions", detail: "Crafted for local audiences" },
+  { value: "100%", label: "Done-For-You", detail: "Plan, shoot, edit & publish" },
+] as const;
+
+export const featuredIndustries = [
+  { name: "Jewellery & Accessories", hook: "Macro sparkle & bridal showcases" },
+  { name: "Fashion & Textiles", hook: "Lookbooks, draping & styling reels" },
+  { name: "Healthcare & Wellness", hook: "Doctor explainers & clinic trust" },
+  { name: "Real Estate & Construction", hook: "Site walkthroughs & launches" },
+  { name: "Automobile", hook: "Showroom reveals & test-drive reels" },
+  { name: "Furniture & Home Living", hook: "Space makeovers & craft stories" },
+  { name: "Education & Training", hook: "Campus tours & student stories" },
+  { name: "Beauty & Personal Care", hook: "Before-and-after & routine reels" },
+] as const;
+
+export const homeTestimonials = [
+  {
+    quote:
+      "Before Promotion Hub, we posted once in two weeks. Now 16 reels go out every month on time, and walk-in customers actually mention seeing our bridal collection on Instagram.",
+    author: "Karthik Raja",
+    role: "Managing Partner · Jewellery Showroom, Palani",
+    metric: "3x Monthly Reach",
+  },
+  {
+    quote:
+      "Their team handles the Tamil scripts, comes to our clinic for one batch shoot, and manages everything from editing to WhatsApp enquiry hooks. Zero headache for our doctors.",
+    author: "Dr. Meenakshi Sundaram",
+    role: "Founder · Dental & Skin Care Clinic",
+    metric: "+140% WhatsApp Leads",
+  },
+  {
+    quote:
+      "Clean editing, consistent festival campaigns, and clear monthly reports. It feels like having an in-house media team without hiring four separate people.",
+    author: "Senthil Kumar",
+    role: "Director · Silk & Textile Store",
+    metric: "12–20 Reels / Month",
+  },
+] as const;
+
 export const homeStats = [
   { value: "8–24", label: "Videos Produced Monthly" },
   { value: "16+", label: "Local Industry Playbooks" },

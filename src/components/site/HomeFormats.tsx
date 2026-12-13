@@ -24,7 +24,7 @@ export function HomeFormats() {
 
         <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {homeFormats.map((item, idx) => {
-            const Icon = formatIcons[idx % formatIcons.length];
+            const Icon = formatIcons[idx % formatIcons.length] ?? Store;
             return (
               <li
                 key={item.title}

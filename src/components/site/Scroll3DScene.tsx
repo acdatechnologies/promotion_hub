@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, ContactShadows } from "@react-three/drei";
+import { ContactShadows, Environment, useAnimations, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 
 export interface Scroll3DSceneProps {
@@ -12,214 +12,360 @@ export interface Scroll3DSceneProps {
   reducedMotion: boolean;
 }
 
-const PARTICLE_VERTEX_SHADER = /* glsl */ `
-  attribute vec3 aPos1;
-  attribute vec3 aPos2;
-  attribute vec3 aPos3;
-  attribute vec3 aPos4;
+const HORSE_MODEL_PATH = "/models/horse.glb";
+
+const DUST_VERTEX_SHADER = /* glsl */ `
   attribute float aScale;
-  attribute float aColorMix;
+  attribute float aSeed;
 
   uniform float uProgress;
   uniform float uTime;
   uniform float uPixelRatio;
+  uniform vec3 uHorsePos;
 
-  varying float vColorMix;
-  varying float vDepth;
-
-  vec3 getMorphedPosition(float t) {
-    // 4 stages across [0..1]:
-    // 0.00 - 0.33: Stage 1 -> Stage 2
-    // 0.33 - 0.66: Stage 2 -> Stage 3
-    // 0.66 - 1.00: Stage 3 -> Stage 4
-    if (t < 0.3333) {
-      float local = smoothstep(0.0, 0.3333, t);
-      return mix(aPos1, aPos2, local);
-    } else if (t < 0.6666) {
-      float local = smoothstep(0.3333, 0.6666, t);
-      return mix(aPos2, aPos3, local);
-    } else {
-      float local = smoothstep(0.6666, 1.0, t);
-      return mix(aPos3, aPos4, local);
-    }
-  }
+  varying float vAlpha;
+  varying float vSeed;
 
   void main() {
-    vColorMix = aColorMix;
+    vSeed = aSeed;
 
-    vec3 morphed = getMorphedPosition(clamp(uProgress, 0.0, 1.0));
+    // Dust trails behind the horse (negative Z relative to horse) and drifts upward
+    float trailOffset = mod(aSeed * 14.0 + uTime * 3.8 + uProgress * 18.0, 14.0);
+    vec3 pos = position;
 
-    // Subtle organic wave displacement driven by scroll & tiny ambient drift
-    float wavePhase = morphed.x * 0.65 + morphed.z * 0.65 + uProgress * 6.2831 + uTime * 0.35;
-    morphed.y += sin(wavePhase) * 0.045 * aScale;
+    // Concentrate dust wake behind the galloping horse
+    pos.x = pos.x * (0.45 + trailOffset * 0.16) + sin(uTime * 1.6 + aSeed * 12.0) * 0.25;
+    pos.y = max(0.04, abs(pos.y) * 0.55 + trailOffset * 0.13 + sin(uTime * 2.2 + aSeed * 8.0) * 0.08);
+    pos.z = uHorsePos.z - 1.1 - trailOffset;
 
-    vec4 mvPosition = modelViewMatrix * vec4(morphed, 1.0);
-    vDepth = clamp(-mvPosition.z / 18.0, 0.0, 1.0);
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
 
-    float size = (20.0 + 18.0 * aScale) * uPixelRatio;
-    gl_PointSize = clamp(size / max(-mvPosition.z, 1.2), 1.5, 22.0);
+    // Fade in near hooves, fade out as trail disperses
+    float trailFade = smoothstep(0.0, 1.2, trailOffset) * (1.0 - smoothstep(5.5, 14.0, trailOffset));
+    float distFade = 1.0 - smoothstep(14.0, 38.0, -mvPosition.z);
+    vAlpha = trailFade * distFade * (0.38 + 0.45 * uProgress);
+
+    float size = (16.0 + 22.0 * aScale) * uPixelRatio;
+    gl_PointSize = clamp(size / max(-mvPosition.z, 1.0), 1.5, 26.0);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
 
-const PARTICLE_FRAGMENT_SHADER = /* glsl */ `
-  uniform vec3 uColorSun;
-  uniform vec3 uColorGold;
+const DUST_FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 uColorWarm;
   uniform vec3 uColorAmber;
-  uniform float uProgress;
 
-  varying float vColorMix;
-  varying float vDepth;
+  varying float vAlpha;
+  varying float vSeed;
 
   void main() {
     vec2 uv = gl_PointCoord - vec2(0.5);
     float dist = length(uv);
     if (dist > 0.5) discard;
 
-    // Soft glowing radial falloff
-    float core = smoothstep(0.5, 0.05, dist);
-    float halo = pow(1.0 - dist * 2.0, 2.2) * 0.55;
-    float alpha = clamp(core + halo, 0.0, 1.0);
-
-    // Warm Promotion Hub palette: sun-soft -> gold -> amber
-    vec3 baseColor = mix(uColorSun, uColorGold, vColorMix);
-    baseColor = mix(baseColor, uColorAmber, smoothstep(0.2, 0.95, uProgress) * 0.45 * (1.0 - vColorMix));
-
-    // Subtle depth fade for cinematic atmosphere
-    float depthAlpha = mix(0.95, 0.32, vDepth);
-    gl_FragColor = vec4(baseColor * 1.15, alpha * depthAlpha);
+    float soft = pow(1.0 - dist * 2.0, 2.0);
+    vec3 col = mix(uColorWarm, uColorAmber, vSeed);
+    gl_FragColor = vec4(col, soft * vAlpha);
   }
 `;
 
+// Promotion Hub theme palette for the 3D Angel Horse
+const COLOR_INK = new THREE.Color("#1c1917");
+const COLOR_AMBER = new THREE.Color("#d99b00");
+const COLOR_SUN = new THREE.Color("#fce000");
+const COLOR_IVORY = new THREE.Color("#fff8d6");
+
 /**
- * Generates deterministic 3D coordinates for all 4 scroll stages:
- * 1. Topographic Strategy Landscape (Plan)
- * 2. Cinematic Vortex / Studio Lens Helix (Create)
- * 3. Broadcast Constellation Sphere & Rings (Publish)
- * 4. Ascending Growth Peaks (Measure)
+ * Builds a low-poly faceted angel wing using layered feather blades in
+ * Promotion Hub's sun-yellow, golden-amber, and ivory-cream palette.
  */
-function buildParticleAttributes(count: number) {
-  const pos1 = new Float32Array(count * 3);
-  const pos2 = new Float32Array(count * 3);
-  const pos3 = new Float32Array(count * 3);
-  const pos4 = new Float32Array(count * 3);
-  const scales = new Float32Array(count);
-  const colorMix = new Float32Array(count);
+function AngelWing({
+  side,
+  wingRef,
+}: {
+  side: 1 | -1;
+  wingRef: React.RefObject<THREE.Group | null>;
+}) {
+  // 7 primary outer feathers + 5 secondary inner feathers fanned outward
+  const primaryFeathers = [
+    { len: 112, width: 15, x: 24, y: 18, z: -4, rz: 0.58, ry: -0.18, color: "#fff8d6" },
+    { len: 106, width: 14.5, x: 34, y: 12, z: -10, rz: 0.42, ry: -0.15, color: "#fff8d6" },
+    { len: 96, width: 14, x: 42, y: 5, z: -15, rz: 0.26, ry: -0.12, color: "#fce000" },
+    { len: 84, width: 13.5, x: 48, y: -2, z: -20, rz: 0.1, ry: -0.09, color: "#fce000" },
+    { len: 72, width: 13, x: 50, y: -9, z: -24, rz: -0.06, ry: -0.06, color: "#f5b700" },
+    { len: 60, width: 12, x: 48, y: -15, z: -28, rz: -0.22, ry: -0.04, color: "#f5b700" },
+    { len: 48, width: 11, x: 42, y: -20, z: -31, rz: -0.38, ry: -0.02, color: "#d99b00" },
+  ];
 
-  const gridSide = Math.ceil(Math.sqrt(count));
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const covertFeathers = [
+    { len: 56, width: 13, x: 18, y: 12, z: 0, rz: 0.46, color: "#fce000" },
+    { len: 52, width: 12.5, x: 26, y: 6, z: -5, rz: 0.28, color: "#fce000" },
+    { len: 46, width: 12, x: 32, y: 0, z: -10, rz: 0.1, color: "#f5b700" },
+    { len: 40, width: 11.5, x: 34, y: -6, z: -14, rz: -0.08, color: "#d99b00" },
+  ];
 
-  for (let i = 0; i < count; i++) {
-    const i3 = i * 3;
-    const norm = i / count;
+  return (
+    <group
+      ref={wingRef}
+      position={[side * 16, 124, 10]}
+      rotation={[0.18, side * -0.28, side * 0.16]}
+    >
+      {/* Shoulder wing bone / crest */}
+      <mesh position={[side * 18, 8, -2]} rotation={[0, 0, side * 0.35]} castShadow>
+        <coneGeometry args={[10, 44, 5]} />
+        <meshStandardMaterial
+          color="#fce000"
+          emissive="#fce000"
+          emissiveIntensity={0.1}
+          metalness={0.2}
+          roughness={0.35}
+          flatShading
+        />
+      </mesh>
 
-    // Deterministic pseudo-randoms
-    const r1 = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
-    const rand1 = r1 - Math.floor(r1);
-    const r2 = Math.sin(i * 93.9898 + 19.133) * 24634.6345;
-    const rand2 = r2 - Math.floor(r2);
+      {/* Primary outer feathers */}
+      {primaryFeathers.map((f, idx) => (
+        <mesh
+          key={`p-${idx}`}
+          position={[side * f.x, f.y, f.z]}
+          rotation={[0, side * f.ry, side * (f.rz - Math.PI / 2)]}
+          castShadow
+        >
+          <coneGeometry args={[f.width * 0.55, f.len, 4]} />
+          <meshStandardMaterial
+            color={f.color}
+            emissive="#fce000"
+            emissiveIntensity={0.12}
+            metalness={0.22}
+            roughness={0.32}
+            flatShading
+          />
+        </mesh>
+      ))}
 
-    scales[i] = 0.45 + rand1 * 0.95;
-    colorMix[i] = rand2;
-
-    // Stage 1: Topographic Strategy Landscape (undulating terrain grid)
-    const gx = (i % gridSide) / gridSide - 0.5;
-    const gz = Math.floor(i / gridSide) / gridSide - 0.5;
-    const tx = gx * 11.5 + (rand1 - 0.5) * 0.14;
-    const tz = gz * 11.5 + (rand2 - 0.5) * 0.14;
-    const ty =
-      Math.sin(tx * 0.75) * Math.cos(tz * 0.75) * 0.95 +
-      Math.sin((tx + tz) * 0.45) * 0.45 -
-      0.55;
-    pos1[i3] = tx;
-    pos1[i3 + 1] = ty;
-    pos1[i3 + 2] = tz;
-
-    // Stage 2: Cinematic Vortex / Studio Aperture Torus-Helix
-    const angle = norm * Math.PI * 18;
-    const majorR = 2.65 + Math.sin(norm * Math.PI * 6) * 0.35;
-    const minorR = 0.65 + rand1 * 0.55;
-    const tubeAngle = norm * Math.PI * 42 + rand2 * 0.8;
-    pos2[i3] = (majorR + minorR * Math.cos(tubeAngle)) * Math.cos(angle);
-    pos2[i3 + 1] = minorR * Math.sin(tubeAngle) + Math.sin(angle * 0.5) * 0.65;
-    pos2[i3 + 2] = (majorR + minorR * Math.cos(tubeAngle)) * Math.sin(angle);
-
-    // Stage 3: Broadcast Constellation (Fibonacci Sphere + Orbital Signal Rings)
-    if (i < count * 0.72) {
-      const subNorm = i / (count * 0.72);
-      const y = 1 - subNorm * 2;
-      const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
-      const theta = goldenAngle * i;
-      const sphereR = 2.45 + (rand1 - 0.5) * 0.18;
-      pos3[i3] = Math.cos(theta) * radiusAtY * sphereR;
-      pos3[i3 + 1] = y * sphereR;
-      pos3[i3 + 2] = Math.sin(theta) * radiusAtY * sphereR;
-    } else {
-      const ringIdx = i % 2;
-      const ringAngle = norm * Math.PI * 24 + rand2 * 0.4;
-      const ringR = (ringIdx === 0 ? 3.55 : 4.35) + (rand1 - 0.5) * 0.25;
-      const tilt = ringIdx === 0 ? 0.38 : -0.45;
-      const rx = Math.cos(ringAngle) * ringR;
-      const rz = Math.sin(ringAngle) * ringR;
-      pos3[i3] = rx;
-      pos3[i3 + 1] = rz * Math.sin(tilt);
-      pos3[i3 + 2] = rz * Math.cos(tilt);
-    }
-
-    // Stage 4: Ascending Growth Peaks (Harmonic 3D data wave rising left-to-right)
-    const px = gx * 10.0 + (rand1 - 0.5) * 0.12;
-    const pz = gz * 7.5 + (rand2 - 0.5) * 0.12;
-    const growthSlope = (gx + 0.5) * 2.5 - 1.15;
-    const harmonic = Math.exp(-pz * pz * 0.18) * (Math.cos(px * 1.1) * 0.45 + 0.65);
-    const py = growthSlope * harmonic - 0.35;
-    pos4[i3] = px;
-    pos4[i3 + 1] = py;
-    pos4[i3 + 2] = pz;
-  }
-
-  return { pos1, pos2, pos3, pos4, scales, colorMix };
+      {/* Secondary inner covert feathers */}
+      {covertFeathers.map((f, idx) => (
+        <mesh
+          key={`c-${idx}`}
+          position={[side * f.x, f.y, f.z + 4]}
+          rotation={[0, 0, side * (f.rz - Math.PI / 2)]}
+          castShadow
+        >
+          <coneGeometry args={[f.width * 0.55, f.len, 4]} />
+          <meshStandardMaterial
+            color={f.color}
+            emissive="#f5b700"
+            emissiveIntensity={0.08}
+            metalness={0.2}
+            roughness={0.38}
+            flatShading
+          />
+        </mesh>
+      ))}
+    </group>
+  );
 }
 
-function MorphingParticles({
+function GallopingHorse({
   progressRef,
+  reducedMotion,
+  horsePosRef,
+}: {
+  progressRef: React.MutableRefObject<number>;
+  reducedMotion: boolean;
+  horsePosRef: React.MutableRefObject<THREE.Vector3>;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const leftWingRef = useRef<THREE.Group>(null);
+  const rightWingRef = useRef<THREE.Group>(null);
+  const { scene, animations } = useGLTF(HORSE_MODEL_PATH);
+  const { actions, names } = useAnimations(animations, groupRef);
+
+  // Clone scene once so multiple mounts/hot-reloads never mutate shared cache
+  const horseScene = useMemo(() => scene.clone(true), [scene]);
+
+  useEffect(() => {
+    horseScene.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+
+        const geo = child.geometry.clone();
+        const colorAttr = geo.attributes?.color;
+        const hasVertexColors = Boolean(colorAttr);
+
+        if (colorAttr) {
+          const tmp = new THREE.Color();
+          for (let i = 0; i < colorAttr.count; i++) {
+            const r = colorAttr.getX(i);
+            const g = colorAttr.getY(i);
+            const b = colorAttr.getZ(i);
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+            if (lum < 0.2) {
+              // Dark hooves, eyes & nostrils -> deep charcoal ink
+              tmp.copy(COLOR_INK);
+            } else if (lum > 0.54) {
+              // Light face blaze & highlights -> warm ivory gold
+              tmp.copy(COLOR_IVORY);
+            } else {
+              // Body facets -> Promotion Hub sun yellow & golden amber
+              const t = THREE.MathUtils.clamp((lum - 0.2) / 0.34, 0, 1);
+              tmp.copy(COLOR_AMBER).lerp(COLOR_SUN, t);
+            }
+            colorAttr.setXYZ(i, tmp.r, tmp.g, tmp.b);
+          }
+          colorAttr.needsUpdate = true;
+        }
+
+        child.geometry = geo;
+        const mat = new THREE.MeshStandardMaterial({
+          color: hasVertexColors ? "#ffffff" : "#fce000",
+          vertexColors: hasVertexColors,
+          emissive: new THREE.Color("#fce000"),
+          emissiveIntensity: 0.07,
+          metalness: 0.22,
+          roughness: 0.36,
+          envMapIntensity: 1.2,
+          flatShading: true,
+        });
+        child.material = mat;
+      }
+    });
+
+    return () => {
+      horseScene.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          child.geometry.dispose();
+          if (child.material instanceof THREE.Material) {
+            child.material.dispose();
+          }
+        }
+      });
+    };
+  }, [horseScene]);
+
+  useEffect(() => {
+    const clipName = names[0];
+    const action = clipName ? actions[clipName] : undefined;
+    if (!action) return;
+
+    action.reset().fadeIn(0.25).play();
+    action.timeScale = reducedMotion ? 0 : 1.15;
+
+    return () => {
+      action.fadeOut(0.2);
+    };
+  }, [actions, names, reducedMotion]);
+
+  useFrame((state) => {
+    if (!groupRef.current) return;
+
+    const p = THREE.MathUtils.clamp(progressRef.current, 0, 1);
+
+    // Horse starts far away in the background (z = -34) and charges directly toward the camera (z = 2.4)
+    const targetZ = THREE.MathUtils.lerp(-34, 2.4, Math.pow(p, 0.92));
+    // Slight natural lateral arc so the approach feels organic, ending dead-center in front of viewer
+    const targetX = Math.sin(p * Math.PI) * -0.45;
+    // Scale increases naturally as the horse approaches (raw Horse.glb height ~183 units)
+    const targetScale = THREE.MathUtils.lerp(0.0058, 0.0142, p);
+
+    groupRef.current.position.x = THREE.MathUtils.lerp(groupRef.current.position.x, targetX, 0.1);
+    groupRef.current.position.z = THREE.MathUtils.lerp(groupRef.current.position.z, targetZ, 0.1);
+    groupRef.current.position.y = reducedMotion
+      ? 0
+      : Math.abs(Math.sin(state.clock.elapsedTime * 5.2)) * 0.045;
+
+    groupRef.current.scale.setScalar(
+      THREE.MathUtils.lerp(groupRef.current.scale.x, targetScale, 0.1),
+    );
+
+    // Subtle body yaw toward camera
+    groupRef.current.rotation.y = THREE.MathUtils.lerp(
+      groupRef.current.rotation.y,
+      Math.sin(p * Math.PI) * 0.08,
+      0.08,
+    );
+
+    // Gentle angel-wing flap synchronized with the gallop
+    if (!reducedMotion) {
+      const flap = Math.sin(state.clock.elapsedTime * 5.2) * 0.22;
+      if (leftWingRef.current) leftWingRef.current.rotation.z = 0.16 + flap;
+      if (rightWingRef.current) rightWingRef.current.rotation.z = -0.16 - flap;
+    }
+
+    // Update shared position for dust wake
+    horsePosRef.current.copy(groupRef.current.position);
+  });
+
+  return (
+    <group ref={groupRef} position={[0, 0, -34]} scale={0.0058}>
+      <primitive object={horseScene} />
+      <AngelWing side={1} wingRef={leftWingRef} />
+      <AngelWing side={-1} wingRef={rightWingRef} />
+    </group>
+  );
+}
+
+function DustParticles({
+  progressRef,
+  horsePosRef,
   count,
   reducedMotion,
 }: {
   progressRef: React.MutableRefObject<number>;
+  horsePosRef: React.MutableRefObject<THREE.Vector3>;
   count: number;
   reducedMotion: boolean;
 }) {
-  const pointsRef = useRef<THREE.Points>(null);
+  const { geometry, material, uniforms } = useMemo(() => {
+    const positions = new Float32Array(count * 3);
+    const scales = new Float32Array(count);
+    const seeds = new Float32Array(count);
 
-  const { geometry, material } = useMemo(() => {
-    const attrs = buildParticleAttributes(count);
+    for (let i = 0; i < count; i++) {
+      const i3 = i * 3;
+      const r1 = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+      const rand1 = r1 - Math.floor(r1);
+      const r2 = Math.sin(i * 93.9898 + 19.133) * 24634.6345;
+      const rand2 = r2 - Math.floor(r2);
+      const r3 = Math.sin(i * 45.164 + 63.726) * 19283.4712;
+      const rand3 = r3 - Math.floor(r3);
+
+      positions[i3] = (rand1 - 0.5) * 2.4;
+      positions[i3 + 1] = rand2 * 0.9;
+      positions[i3 + 2] = (rand3 - 0.5) * 2.0;
+
+      scales[i] = 0.4 + rand1 * 0.9;
+      seeds[i] = rand2;
+    }
+
     const geo = new THREE.BufferGeometry();
-    // Base position attribute (required by Three.js bounding/frustum)
-    geo.setAttribute("position", new THREE.BufferAttribute(attrs.pos1, 3));
-    geo.setAttribute("aPos1", new THREE.BufferAttribute(attrs.pos1, 3));
-    geo.setAttribute("aPos2", new THREE.BufferAttribute(attrs.pos2, 3));
-    geo.setAttribute("aPos3", new THREE.BufferAttribute(attrs.pos3, 3));
-    geo.setAttribute("aPos4", new THREE.BufferAttribute(attrs.pos4, 3));
-    geo.setAttribute("aScale", new THREE.BufferAttribute(attrs.scales, 1));
-    geo.setAttribute("aColorMix", new THREE.BufferAttribute(attrs.colorMix, 1));
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("aScale", new THREE.BufferAttribute(scales, 1));
+    geo.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+
+    const shaderUniforms = {
+      uProgress: { value: 0 },
+      uTime: { value: 0 },
+      uPixelRatio: {
+        value: typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 2) : 1,
+      },
+      uHorsePos: { value: new THREE.Vector3(0, 0, -34) },
+      uColorWarm: { value: new THREE.Color("#fce000") },
+      uColorAmber: { value: new THREE.Color("#f59e0b") },
+    };
 
     const mat = new THREE.ShaderMaterial({
-      vertexShader: PARTICLE_VERTEX_SHADER,
-      fragmentShader: PARTICLE_FRAGMENT_SHADER,
+      vertexShader: DUST_VERTEX_SHADER,
+      fragmentShader: DUST_FRAGMENT_SHADER,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      uniforms: {
-        uProgress: { value: 0 },
-        uTime: { value: 0 },
-        uPixelRatio: { value: typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 2) : 1 },
-        uColorSun: { value: new THREE.Color("#fde047") },
-        uColorGold: { value: new THREE.Color("#f5b82e") },
-        uColorAmber: { value: new THREE.Color("#d97706") },
-      },
+      uniforms: shaderUniforms,
     });
 
-    return { geometry: geo, material: mat };
+    return { geometry: geo, material: mat, uniforms: shaderUniforms };
   }, [count]);
 
   useEffect(() => {
@@ -230,151 +376,71 @@ function MorphingParticles({
   }, [geometry, material]);
 
   useFrame((_, delta) => {
-    const p = progressRef.current;
-    material.uniforms.uProgress.value = THREE.MathUtils.lerp(
-      material.uniforms.uProgress.value,
-      p,
-      0.14,
+    uniforms.uProgress.value = THREE.MathUtils.lerp(
+      uniforms.uProgress.value,
+      progressRef.current,
+      0.12,
     );
+    uniforms.uHorsePos.value.copy(horsePosRef.current);
     if (!reducedMotion) {
-      material.uniforms.uTime.value += Math.min(delta, 0.05);
-    }
-    if (pointsRef.current) {
-      // Scroll-synchronized rotation
-      pointsRef.current.rotation.y = p * Math.PI * 0.85;
-      pointsRef.current.rotation.x = Math.sin(p * Math.PI) * 0.14;
+      uniforms.uTime.value += Math.min(delta, 0.05);
     }
   });
 
-  return <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />;
+  return <points geometry={geometry} material={material} frustumCulled={false} />;
 }
 
 /**
- * Sculptural metallic/obsidian centerpiece + orbital ring that casts shadows,
- * catches reflections, and transforms with scroll progress.
+ * Subtle ground plane with warm obsidian sheen so shadows and horizon depth read clearly.
  */
-function SculpturalCore({
-  progressRef,
-  reducedMotion,
-}: {
-  progressRef: React.MutableRefObject<number>;
-  reducedMotion: boolean;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
-  const ringRef = useRef<THREE.Mesh>(null);
-  const coreRef = useRef<THREE.Mesh>(null);
-
-  useFrame((_, delta) => {
-    const p = progressRef.current;
-    const dt = reducedMotion ? 0 : Math.min(delta, 0.05);
-
-    if (groupRef.current) {
-      groupRef.current.rotation.y = THREE.MathUtils.lerp(
-        groupRef.current.rotation.y,
-        p * Math.PI * 2.2,
-        0.1,
-      );
-      groupRef.current.rotation.z = THREE.MathUtils.lerp(
-        groupRef.current.rotation.z,
-        Math.sin(p * Math.PI * 2) * 0.35,
-        0.1,
-      );
-      const targetScale = 0.88 + Math.sin(p * Math.PI) * 0.28;
-      groupRef.current.scale.setScalar(
-        THREE.MathUtils.lerp(groupRef.current.scale.x, targetScale, 0.1),
-      );
-    }
-
-    if (coreRef.current && !reducedMotion) {
-      coreRef.current.rotation.x += dt * 0.18;
-    }
-    if (ringRef.current) {
-      ringRef.current.rotation.x = Math.PI * 0.35 + p * Math.PI * 1.2;
-      ringRef.current.rotation.y = p * Math.PI * 1.5;
-    }
-  });
-
+function GroundPlane() {
   return (
-    <group ref={groupRef} position={[0, 0.1, 0]}>
-      {/* Dark obsidian faceted core with warm metallic sheen */}
-      <mesh ref={coreRef} castShadow receiveShadow>
-        <icosahedronGeometry args={[1.05, 1]} />
-        <meshStandardMaterial
-          color="#1f1d1b"
-          metalness={0.82}
-          roughness={0.22}
-          emissive="#b45309"
-          emissiveIntensity={0.14}
-        />
-      </mesh>
-
-      {/* Brushed-gold orbital ring */}
-      <mesh ref={ringRef} castShadow>
-        <torusGeometry args={[1.65, 0.035, 24, 96]} />
-        <meshStandardMaterial
-          color="#facc15"
-          metalness={0.92}
-          roughness={0.16}
-          emissive="#f59e0b"
-          emissiveIntensity={0.35}
-        />
-      </mesh>
-    </group>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -12]} receiveShadow>
+      <planeGeometry args={[80, 90]} />
+      <meshStandardMaterial color="#171412" metalness={0.25} roughness={0.85} />
+    </mesh>
   );
 }
 
 /**
- * Animates camera position, lookAt target, and FOV directly from scroll progress.
+ * Scroll-synchronized camera rig:
+ * Starts wide on the horizon, sweeps subtly as the horse charges, and finishes
+ * in a dramatic close-up perspective as the horse nears the viewer.
  */
 function ScrollCameraRig({
   progressRef,
+  horsePosRef,
   isCompact,
 }: {
   progressRef: React.MutableRefObject<number>;
+  horsePosRef: React.MutableRefObject<THREE.Vector3>;
   isCompact: boolean;
 }) {
   const { camera } = useThree();
-  const targetVec = useMemo(() => new THREE.Vector3(0, 0, 0), []);
-  const desiredPos = useMemo(() => new THREE.Vector3(0, 2.2, 8.2), []);
-  const desiredLook = useMemo(() => new THREE.Vector3(0, 0, 0), []);
+  const desiredPos = useMemo(() => new THREE.Vector3(0, 1.4, 8.6), []);
+  const desiredLook = useMemo(() => new THREE.Vector3(0, 0.8, -12), []);
+  const currentLook = useMemo(() => new THREE.Vector3(0, 0.8, -12), []);
 
   useFrame(() => {
     const p = THREE.MathUtils.clamp(progressRef.current, 0, 1);
-    const zScale = isCompact ? 1.22 : 1.0;
+    const zOffset = isCompact ? 1.85 : 0;
 
-    // Smooth cinematic camera keyframes across 4 stages
-    if (p < 0.3333) {
-      const t = THREE.MathUtils.smoothstep(p, 0, 0.3333);
-      desiredPos.set(
-        THREE.MathUtils.lerp(0.0, 2.8, t),
-        THREE.MathUtils.lerp(2.4, 0.85, t),
-        THREE.MathUtils.lerp(8.4 * zScale, 6.2 * zScale, t),
-      );
-      desiredLook.set(THREE.MathUtils.lerp(0, -0.4, t), 0.0, 0);
-    } else if (p < 0.6666) {
-      const t = THREE.MathUtils.smoothstep(p, 0.3333, 0.6666);
-      desiredPos.set(
-        THREE.MathUtils.lerp(2.8, -2.5, t),
-        THREE.MathUtils.lerp(0.85, 1.45, t),
-        THREE.MathUtils.lerp(6.2 * zScale, 7.6 * zScale, t),
-      );
-      desiredLook.set(THREE.MathUtils.lerp(-0.4, 0.35, t), 0.1, 0);
-    } else {
-      const t = THREE.MathUtils.smoothstep(p, 0.6666, 1.0);
-      desiredPos.set(
-        THREE.MathUtils.lerp(-2.5, 0.6, t),
-        THREE.MathUtils.lerp(1.45, 2.1, t),
-        THREE.MathUtils.lerp(7.6 * zScale, 6.9 * zScale, t),
-      );
-      desiredLook.set(THREE.MathUtils.lerp(0.35, 0.0, t), 0.15, 0);
-    }
+    // Camera moves closer & slightly lower as the horse approaches
+    const camX = Math.sin(p * Math.PI * 1.25) * (isCompact ? 0.45 : 1.15);
+    const camY = THREE.MathUtils.lerp(isCompact ? 1.75 : 1.55, isCompact ? 1.25 : 1.15, p);
+    const camZ = THREE.MathUtils.lerp(8.8 + zOffset, 5.7 + zOffset, p);
 
-    camera.position.lerp(desiredPos, 0.1);
-    targetVec.lerp(desiredLook, 0.1);
-    camera.lookAt(targetVec);
+    desiredPos.set(camX, camY, camZ);
+    camera.position.lerp(desiredPos, 0.09);
+
+    // On portrait mobile, look slightly lower so the horse sits in the upper-center above text
+    const lookY = THREE.MathUtils.lerp(isCompact ? 0.45 : 0.75, isCompact ? 0.95 : 1.35, p);
+    desiredLook.set(horsePosRef.current.x * 0.6, lookY, horsePosRef.current.z + 0.5);
+    currentLook.lerp(desiredLook, 0.1);
+    camera.lookAt(currentLook);
 
     if (camera instanceof THREE.PerspectiveCamera) {
-      const targetFov = 46 - Math.sin(p * Math.PI) * 6;
+      const targetFov = THREE.MathUtils.lerp(isCompact ? 58 : 52, isCompact ? 46 : 39, p);
       if (Math.abs(camera.fov - targetFov) > 0.05) {
         camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.08);
         camera.updateProjectionMatrix();
@@ -386,13 +452,19 @@ function ScrollCameraRig({
 }
 
 export function Scroll3DScene({ progressRef, isCompact, reducedMotion }: Scroll3DSceneProps) {
-  const particleCount = isCompact ? 2000 : 5200;
+  const horsePosRef = useRef(new THREE.Vector3(0, 0, -34));
+  const dustCount = isCompact ? 650 : 1600;
 
   return (
     <Canvas
       shadows
       dpr={isCompact ? [1, 1.5] : [1, 2]}
-      camera={{ position: [0, 2.4, isCompact ? 10.2 : 8.4], fov: 46, near: 0.1, far: 60 }}
+      camera={{
+        position: [0, isCompact ? 1.75 : 1.55, isCompact ? 10.65 : 8.8],
+        fov: isCompact ? 58 : 52,
+        near: 0.1,
+        far: 80,
+      }}
       gl={{
         antialias: true,
         powerPreference: "high-performance",
@@ -400,40 +472,69 @@ export function Scroll3DScene({ progressRef, isCompact, reducedMotion }: Scroll3
       }}
       className="h-full w-full"
     >
-      <color attach="background" args={["#181615"]} />
-      <fog attach="fog" args={["#181615", 8, 22]} />
+      <color attach="background" args={["#141210"]} />
+      <fog attach="fog" args={["#141210", 9, 42]} />
 
-      {/* Cinematic warm studio lighting */}
-      <ambientLight intensity={0.35} color="#fef3c7" />
+      {/* Cinematic warm rim & key lighting */}
+      <ambientLight intensity={0.4} color="#fef3c7" />
       <directionalLight
-        position={[5, 8, 5]}
-        intensity={2.2}
+        position={[6, 10, 6]}
+        intensity={2.6}
         color="#fde047"
         castShadow
         shadow-mapSize-width={isCompact ? 512 : 1024}
         shadow-mapSize-height={isCompact ? 512 : 1024}
+        shadow-camera-near={1}
+        shadow-camera-far={50}
+        shadow-camera-left={-10}
+        shadow-camera-right={10}
+        shadow-camera-top={10}
+        shadow-camera-bottom={-10}
       />
-      <pointLight position={[-5, 2, -4]} intensity={18} color="#f59e0b" distance={18} />
-      <pointLight position={[4, -2, 4]} intensity={10} color="#fef08a" distance={15} />
+      <spotLight
+        position={[-6, 5, -14]}
+        angle={0.5}
+        penumbra={0.8}
+        intensity={45}
+        color="#f59e0b"
+        distance={45}
+      />
+      <pointLight position={[3, 2, 4]} intensity={12} color="#fef08a" distance={18} />
 
-      <Environment preset="city" environmentIntensity={0.45} />
+      <Environment preset="sunset" environmentIntensity={0.5} />
 
-      <ScrollCameraRig progressRef={progressRef} isCompact={isCompact} />
-      <MorphingParticles
+      <ScrollCameraRig
         progressRef={progressRef}
-        count={particleCount}
+        horsePosRef={horsePosRef}
+        isCompact={isCompact}
+      />
+
+      <Suspense fallback={null}>
+        <GallopingHorse
+          progressRef={progressRef}
+          reducedMotion={reducedMotion}
+          horsePosRef={horsePosRef}
+        />
+      </Suspense>
+
+      <DustParticles
+        progressRef={progressRef}
+        horsePosRef={horsePosRef}
+        count={dustCount}
         reducedMotion={reducedMotion}
       />
-      <SculpturalCore progressRef={progressRef} reducedMotion={reducedMotion} />
 
+      <GroundPlane />
       <ContactShadows
-        position={[0, -2.35, 0]}
-        opacity={0.45}
-        scale={12}
-        blur={2.4}
-        far={5}
+        position={[0, 0.01, 0]}
+        opacity={0.55}
+        scale={22}
+        blur={2.2}
+        far={6}
         color="#000000"
       />
     </Canvas>
   );
 }
+
+useGLTF.preload(HORSE_MODEL_PATH);

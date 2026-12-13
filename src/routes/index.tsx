@@ -2,13 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { Hero } from "@/components/site/Hero";
-import { HomeChallenges } from "@/components/site/HomeChallenges";
 import { HomeFormats } from "@/components/site/HomeFormats";
-import { HomeGrowthPreview } from "@/components/site/HomeGrowthPreview";
 import { HomeHighlights } from "@/components/site/HomeHighlights";
-import { HomeProofStrip } from "@/components/site/HomeProofStrip";
+import { HomeIndustriesPreview } from "@/components/site/HomeIndustriesPreview";
+import { HomeMetrics } from "@/components/site/HomeMetrics";
+import { HomePackagesPreview } from "@/components/site/HomePackagesPreview";
+import { HomeTestimonials } from "@/components/site/HomeTestimonials";
+import { PackageFaqs } from "@/components/site/PackageFaqs";
 import { PageLayout } from "@/components/site/PageLayout";
-import { ProcessSteps } from "@/components/site/ProcessSteps";
+import { ScrollExperience } from "@/components/site/ScrollExperience";
 import { WhyUs } from "@/components/site/WhyUs";
 
 const title = "Promotion Hub — Your Neighborhood Social Media Partner";
@@ -35,13 +37,15 @@ function Index() {
   return (
     <PageLayout>
       <Hero />
-      <HomeProofStrip />
-      <HomeChallenges />
+      <HomeMetrics />
+      <ScrollExperience />
       <HomeHighlights />
       <HomeFormats />
-      <ProcessSteps />
-      <HomeGrowthPreview />
+      <HomeIndustriesPreview />
+      <HomePackagesPreview />
       <WhyUs />
+      <HomeTestimonials />
+      <PackageFaqs />
       <CtaBanner />
     </PageLayout>
   );
