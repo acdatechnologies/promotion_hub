@@ -225,7 +225,7 @@ export function ScrollExperience() {
           </div>
 
           {/* Active Stage Details */}
-          <div className="px-5 pt-5 pb-6">
+          <div key={activeStage} className="hero-enter px-5 pt-5 pb-6">
             <p className="text-[11px] font-bold tracking-[0.2em] text-primary uppercase">
               {caption.badge}
             </p>

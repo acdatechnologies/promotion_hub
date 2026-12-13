@@ -318,7 +318,8 @@
   pointer-events: none;
 }
 
-.btn-sheen:hover::after {
+.btn-sheen:hover::after,
+.btn-sheen:active::after {
   transform: translateX(280%) skewX(-18deg);
 }
 
@@ -334,8 +335,26 @@
   pointer-events: none;
 }
 
-.group:hover .card-sheen::after {
+.group:hover .card-sheen::after,
+.group:active .card-sheen::after {
   transform: translateX(280%) skewX(-20deg);
+}
+
+/* Touch devices: give cards & pills tactile tap feedback since :hover doesn't fire on touch */
+@media (hover: none) {
+  .btn-sheen,
+  .group {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-sheen:active {
+    transform: scale(0.97);
+  }
+
+  .group:active {
+    transform: translateY(-2px) scale(0.99);
+    border-color: var(--gold);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
