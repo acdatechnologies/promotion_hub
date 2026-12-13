@@ -75,31 +75,32 @@ const COLOR_AMBER = new THREE.Color("#e6a800");
 const COLOR_SUN = new THREE.Color("#fce000");
 const COLOR_IVORY = new THREE.Color("#fff9db");
 
-/**
- * Creates a sculpted low-poly feather blade geometry (curved vane + tapered tip)
- * using ExtrudeGeometry so wings look like real feathered angel wings, not spikes.
- */
 function createFeatherGeometry(length: number, width: number) {
   const shape = new THREE.Shape();
   const hw = width * 0.5;
+  // Sleek, swept feather blade pointing outward/upward (+Y) from root (0,0)
   shape.moveTo(0, 0);
-  shape.bezierCurveTo(hw * 0.9, -length * 0.18, hw, -length * 0.62, hw * 0.45, -length * 0.9);
-  shape.quadraticCurveTo(0, -length * 1.03, -hw * 0.35, -length * 0.88);
-  shape.bezierCurveTo(-hw * 0.85, -length * 0.58, -hw * 0.75, -length * 0.18, 0, 0);
+  shape.bezierCurveTo(hw * 0.95, length * 0.16, hw, length * 0.58, hw * 0.38, length * 0.88);
+  shape.quadraticCurveTo(0, length * 1.04, -hw * 0.28, length * 0.88);
+  shape.bezierCurveTo(-hw * 0.82, length * 0.55, -hw * 0.72, length * 0.16, 0, 0);
 
   const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 1.6,
+    depth: 1.5,
     bevelEnabled: true,
-    bevelThickness: 0.7,
-    bevelSize: 0.6,
+    bevelThickness: 0.65,
+    bevelSize: 0.55,
     bevelSegments: 1,
     curveSegments: 4,
   });
-  geo.center();
-  // Shift pivot to the quill root (top of feather)
-  geo.translate(0, -length * 0.45, 0);
   return geo;
 }
+
+type FeatherSpec = {
+  pos: [number, number, number];
+  rot: [number, number, number];
+  color: string;
+  emissive: number;
+};
 
 function AngelWing({
   side,
@@ -108,97 +109,156 @@ function AngelWing({
   side: 1 | -1;
   wingRef: React.RefObject<THREE.Group | null>;
 }) {
-  // Build shared sculpted feather geometries once
-  const { primaryGeos, secondaryGeos, covertGeos, archGeo } = useMemo(() => {
-    const pGeos = [108, 102, 94, 84, 74, 64, 54, 44].map((len, i) =>
-      createFeatherGeometry(len, 16 - i * 0.6),
-    );
-    const sGeos = [66, 60, 54, 48, 42, 36].map((len, i) =>
-      createFeatherGeometry(len, 14 - i * 0.5),
-    );
-    const cGeos = [38, 34, 30, 26, 22].map((len) => createFeatherGeometry(len, 12));
+  const { primaryGeos, secondaryGeos, covertGeos, crestGeos, archGeo, primaries, secondaries, coverts, crests } =
+    useMemo(() => {
+      // Ascending, swept-back Pegasus wing spine (like a soaring eagle/angel wing)
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(side * 28, 34, -18),
+        new THREE.Vector3(side * 68, 76, -42),
+        new THREE.Vector3(side * 116, 118, -68),
+      ]);
+      const spine = new THREE.TubeGeometry(curve, 14, 4.5, 5, false);
 
-    // Smooth arched wing-bone spine sweeping up, out, and back
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(side * 22, 34, -8),
-      new THREE.Vector3(side * 56, 52, -22),
-      new THREE.Vector3(side * 92, 42, -36),
-    ]);
-    const spine = new THREE.TubeGeometry(curve, 10, 4.2, 5, false);
+      // Helper to sample spine & build dense overlapping feather rows
+      const pGeos: THREE.BufferGeometry[] = [];
+      const pSpecs: FeatherSpec[] = [];
+      const pCount = 12;
+      for (let i = 0; i < pCount; i++) {
+        const u = i / (pCount - 1); // 0 = inner, 1 = outer tip
+        const t = 0.36 + u * 0.64;
+        const pt = curve.getPoint(t);
+        const len = 84 + u * 54; // Longest sweeping feathers at the upper outer tip (up to 138)
+        const w = 17 - u * 3.5;
+        pGeos.push(createFeatherGeometry(len, w));
 
-    return { primaryGeos: pGeos, secondaryGeos: sGeos, covertGeos: cGeos, archGeo: spine };
-  }, [side]);
+        // Fan from outward-downward at mid-wing to sweeping UPWARD & OUTWARD at the tip
+        const angleOut = THREE.MathUtils.lerp(2.05, 0.92, u);
+        pSpecs.push({
+          pos: [pt.x, pt.y, pt.z - 2],
+          rot: [-0.28 - u * 0.14, side * (-0.22 - u * 0.16), side * -angleOut],
+          color: u > 0.7 ? "#fffbeb" : u > 0.35 ? "#fef08a" : "#fce000",
+          emissive: u > 0.65 ? 0.22 : 0.15,
+        });
+      }
+
+      const sGeos: THREE.BufferGeometry[] = [];
+      const sSpecs: FeatherSpec[] = [];
+      const sCount = 10;
+      for (let i = 0; i < sCount; i++) {
+        const u = i / (sCount - 1);
+        const t = 0.08 + u * 0.58;
+        const pt = curve.getPoint(t);
+        const len = 56 + u * 34;
+        sGeos.push(createFeatherGeometry(len, 16 - u * 2));
+
+        const angleOut = THREE.MathUtils.lerp(2.45, 1.65, u);
+        sSpecs.push({
+          pos: [pt.x, pt.y - 2, pt.z + 2],
+          rot: [-0.22, side * -0.16, side * -angleOut],
+          color: u > 0.5 ? "#fce000" : "#f59e0b",
+          emissive: 0.12,
+        });
+      }
+
+      const cGeos: THREE.BufferGeometry[] = [];
+      const cSpecs: FeatherSpec[] = [];
+      const cCount = 9;
+      for (let i = 0; i < cCount; i++) {
+        const u = i / (cCount - 1);
+        const t = 0.05 + u * 0.72;
+        const pt = curve.getPoint(t);
+        const len = 38 + Math.sin(u * Math.PI) * 20;
+        cGeos.push(createFeatherGeometry(len, 15));
+
+        const angleOut = THREE.MathUtils.lerp(2.25, 1.35, u);
+        cSpecs.push({
+          pos: [pt.x, pt.y, pt.z + 5],
+          rot: [-0.18, side * -0.12, side * -angleOut],
+          color: u > 0.55 ? "#fef08a" : "#f5b700",
+          emissive: 0.12,
+        });
+      }
+
+      const crGeos: THREE.BufferGeometry[] = [];
+      const crSpecs: FeatherSpec[] = [];
+      const crCount = 7;
+      for (let i = 0; i < crCount; i++) {
+        const u = i / (crCount - 1);
+        const t = 0.02 + u * 0.6;
+        const pt = curve.getPoint(t);
+        const len = 24 + u * 16;
+        crGeos.push(createFeatherGeometry(len, 13));
+
+        const angleOut = THREE.MathUtils.lerp(2.0, 1.2, u);
+        crSpecs.push({
+          pos: [pt.x, pt.y + 2, pt.z + 7],
+          rot: [-0.14, side * -0.08, side * -angleOut],
+          color: u > 0.4 ? "#fffbeb" : "#fce000",
+          emissive: 0.18,
+        });
+      }
+
+      return {
+        primaryGeos: pGeos,
+        secondaryGeos: sGeos,
+        covertGeos: cGeos,
+        crestGeos: crGeos,
+        archGeo: spine,
+        primaries: pSpecs,
+        secondaries: sSpecs,
+        coverts: cSpecs,
+        crests: crSpecs,
+      };
+    }, [side]);
 
   useEffect(() => {
     return () => {
       primaryGeos.forEach((g) => g.dispose());
       secondaryGeos.forEach((g) => g.dispose());
       covertGeos.forEach((g) => g.dispose());
+      crestGeos.forEach((g) => g.dispose());
       archGeo.dispose();
     };
-  }, [primaryGeos, secondaryGeos, covertGeos, archGeo]);
-
-  // Feather anchor points following the arched wing spine, fanning gracefully down & back
-  const primaries = [
-    { x: 92, y: 42, z: -36, rx: 0.25, ry: side * -0.35, rz: side * 0.92, color: "#fff9db" },
-    { x: 82, y: 45, z: -32, rx: 0.24, ry: side * -0.3, rz: side * 0.74, color: "#fff9db" },
-    { x: 70, y: 48, z: -28, rx: 0.22, ry: side * -0.25, rz: side * 0.56, color: "#fef08a" },
-    { x: 58, y: 50, z: -23, rx: 0.2, ry: side * -0.2, rz: side * 0.4, color: "#fce000" },
-    { x: 46, y: 47, z: -18, rx: 0.18, ry: side * -0.16, rz: side * 0.26, color: "#fce000" },
-    { x: 34, y: 41, z: -13, rx: 0.16, ry: side * -0.12, rz: side * 0.14, color: "#f5b700" },
-    { x: 23, y: 32, z: -8, rx: 0.14, ry: side * -0.08, rz: side * 0.04, color: "#f5b700" },
-    { x: 13, y: 20, z: -4, rx: 0.12, ry: side * -0.05, rz: side * -0.06, color: "#e6a800" },
-  ];
-
-  const secondaries = [
-    { x: 74, y: 44, z: -25, rx: 0.2, ry: side * -0.24, rz: side * 0.64, color: "#fce000" },
-    { x: 62, y: 47, z: -20, rx: 0.18, ry: side * -0.2, rz: side * 0.46, color: "#fce000" },
-    { x: 49, y: 45, z: -15, rx: 0.16, ry: side * -0.15, rz: side * 0.3, color: "#f5b700" },
-    { x: 37, y: 40, z: -10, rx: 0.14, ry: side * -0.1, rz: side * 0.16, color: "#f5b700" },
-    { x: 25, y: 31, z: -6, rx: 0.12, ry: side * -0.06, rz: side * 0.05, color: "#e6a800" },
-    { x: 14, y: 19, z: -2, rx: 0.1, ry: side * -0.04, rz: side * -0.05, color: "#e6a800" },
-  ];
-
-  const coverts = [
-    { x: 52, y: 45, z: -12, rx: 0.15, ry: side * -0.16, rz: side * 0.36, color: "#fff9db" },
-    { x: 41, y: 41, z: -8, rx: 0.14, ry: side * -0.12, rz: side * 0.22, color: "#fce000" },
-    { x: 30, y: 35, z: -5, rx: 0.12, ry: side * -0.08, rz: side * 0.1, color: "#fce000" },
-    { x: 20, y: 26, z: -2, rx: 0.1, ry: side * -0.05, rz: side * 0.0, color: "#f5b700" },
-    { x: 10, y: 15, z: 0, rx: 0.08, ry: side * -0.02, rz: side * -0.08, color: "#f5b700" },
-  ];
+  }, [primaryGeos, secondaryGeos, covertGeos, crestGeos, archGeo]);
 
   return (
     <group
       ref={wingRef}
-      position={[side * 14, 126, 8]}
-      rotation={[0.08, side * -0.14, side * 0.08]}
+      position={[side * 12, 128, 10]}
+      rotation={[0.04, side * -0.12, side * 0.06]}
     >
-      {/* Arched wing spine */}
+      {/* Ascending wing spine */}
       <mesh geometry={archGeo} castShadow>
         <meshStandardMaterial
-          color="#fce000"
+          color="#fef08a"
           emissive="#fce000"
-          emissiveIntensity={0.14}
-          metalness={0.22}
-          roughness={0.34}
+          emissiveIntensity={0.2}
+          metalness={0.2}
+          roughness={0.32}
           flatShading
         />
       </mesh>
 
-      {/* Primary outer feathers */}
       {primaries.map((f, idx) => (
-        <mesh
-          key={`p-${idx}`}
-          geometry={primaryGeos[idx]}
-          position={[side * f.x, f.y, f.z]}
-          rotation={[f.rx, f.ry, f.rz]}
-          castShadow
-        >
+        <mesh key={`p-${idx}`} geometry={primaryGeos[idx]} position={f.pos} rotation={f.rot} castShadow>
           <meshStandardMaterial
             color={f.color}
             emissive="#fce000"
-            emissiveIntensity={0.14}
+            emissiveIntensity={f.emissive}
+            metalness={0.16}
+            roughness={0.34}
+            flatShading
+          />
+        </mesh>
+      ))}
+
+      {secondaries.map((f, idx) => (
+        <mesh key={`s-${idx}`} geometry={secondaryGeos[idx]} position={f.pos} rotation={f.rot} castShadow>
+          <meshStandardMaterial
+            color={f.color}
+            emissive="#f59e0b"
+            emissiveIntensity={f.emissive}
             metalness={0.18}
             roughness={0.36}
             flatShading
@@ -206,41 +266,27 @@ function AngelWing({
         </mesh>
       ))}
 
-      {/* Secondary middle feathers */}
-      {secondaries.map((f, idx) => (
-        <mesh
-          key={`s-${idx}`}
-          geometry={secondaryGeos[idx]}
-          position={[side * f.x, f.y, f.z]}
-          rotation={[f.rx, f.ry, f.rz]}
-          castShadow
-        >
+      {coverts.map((f, idx) => (
+        <mesh key={`c-${idx}`} geometry={covertGeos[idx]} position={f.pos} rotation={f.rot} castShadow>
           <meshStandardMaterial
             color={f.color}
-            emissive="#f5b700"
-            emissiveIntensity={0.1}
-            metalness={0.2}
-            roughness={0.38}
+            emissive="#fce000"
+            emissiveIntensity={f.emissive}
+            metalness={0.18}
+            roughness={0.36}
             flatShading
           />
         </mesh>
       ))}
 
-      {/* Inner covert feathers */}
-      {coverts.map((f, idx) => (
-        <mesh
-          key={`c-${idx}`}
-          geometry={covertGeos[idx]}
-          position={[side * f.x, f.y, f.z]}
-          rotation={[f.rx, f.ry, f.rz]}
-          castShadow
-        >
+      {crests.map((f, idx) => (
+        <mesh key={`cr-${idx}`} geometry={crestGeos[idx]} position={f.pos} rotation={f.rot} castShadow>
           <meshStandardMaterial
             color={f.color}
-            emissive="#fce000"
-            emissiveIntensity={0.1}
-            metalness={0.2}
-            roughness={0.38}
+            emissive="#fef08a"
+            emissiveIntensity={f.emissive}
+            metalness={0.16}
+            roughness={0.32}
             flatShading
           />
         </mesh>
