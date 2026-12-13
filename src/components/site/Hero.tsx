@@ -76,7 +76,7 @@ export function Hero() {
 
         {/* Layered 3D Brand Showcase */}
         <div
-          className="hero-enter relative mx-auto aspect-square w-full max-w-[29rem] lg:max-w-none"
+          className="hero-enter relative mx-auto min-h-[340px] w-full max-w-[29rem] sm:aspect-square lg:max-w-none"
           style={{ "--delay": "160ms" } as CSSProperties}
         >
           <Sparkle className="sparkle-twinkle absolute top-3 left-4 z-20 size-6" />
@@ -99,15 +99,15 @@ export function Hero() {
             </div>
 
             {/* Animated Growth Bars */}
-            <div className="my-auto py-4">
-              <div className="flex items-end justify-between gap-2.5 px-1">
+            <div className="my-auto py-3 sm:py-4">
+              <div className="flex items-end justify-between gap-2 px-1 sm:gap-2.5">
                 {[38, 54, 46, 72, 65, 92, 100].map((height, idx) => (
                   <div key={idx} className="flex flex-1 flex-col items-center gap-1.5">
                     <div
                       className="bar-grow w-full rounded-t-xl bg-gradient-to-t from-amber via-primary to-sun-soft"
                       style={
                         {
-                          height: `${height * 1.15}px`,
+                          height: `${Math.round(height * 0.95)}px`,
                           "--delay": `${260 + idx * 70}ms`,
                         } as CSSProperties
                       }

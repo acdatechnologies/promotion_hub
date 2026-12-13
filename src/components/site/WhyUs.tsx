@@ -17,11 +17,15 @@ export function WhyUs() {
           More Than Just <span className="serif-accent">Social Media Management.</span>
         </SectionHeading>
 
-        <ul className="mt-14 grid gap-px overflow-hidden rounded-[2rem] border border-border bg-border shadow-soft sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-14 grid overflow-hidden rounded-[2rem] border border-border bg-card shadow-soft sm:grid-cols-2 lg:grid-cols-4">
           {highlights.map(({ title, icon: Icon }, i) => (
             <li
               key={title}
-              className="reveal group relative overflow-hidden bg-card p-8 transition-colors duration-300 hover:bg-sun-soft/50"
+              className={`reveal group relative overflow-hidden bg-card p-8 transition-colors duration-300 hover:bg-sun-soft/50 lg:border-b-0 ${
+                i < 3 ? "border-b border-border" : ""
+              } ${i < 2 ? "sm:border-b" : "sm:border-b-0"} ${
+                i % 2 === 0 ? "sm:border-r sm:border-border" : ""
+              } ${i < 3 ? "lg:border-r lg:border-border" : "lg:border-r-0"}`}
             >
               <div className="card-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
               <div className="relative flex items-center justify-between">

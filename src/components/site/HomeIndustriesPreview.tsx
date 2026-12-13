@@ -5,7 +5,7 @@ import { PillRouterLink, SectionHeading } from "./shared";
 
 export function HomeIndustriesPreview() {
   return (
-    <section className="px-5 py-20 sm:px-8 lg:py-24">
+    <section className="px-4 py-12 sm:px-8 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <SectionHeading
