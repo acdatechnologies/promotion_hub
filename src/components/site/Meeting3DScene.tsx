@@ -24,10 +24,10 @@ type CharacterAppearance = {
 };
 
 /**
- * Generates a crisp high-DPI canvas texture for the back of the 5 team hoodies
- * with the exact "VND MEDIA" brand name clearly visible.
+ * Generates a transparent high-DPI canvas texture with ONLY the crisp "VND MEDIA"
+ * brand print so it sits directly on the hoodie fabric without a square box.
  */
-function createVndHoodieBackTexture(bgHex: string, textHex = "#fce000") {
+function createVndHoodieBackTexture(textHex = "#fce000") {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
   canvas.width = 512;
@@ -35,25 +35,22 @@ function createVndHoodieBackTexture(bgHex: string, textHex = "#fce000") {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  ctx.fillStyle = bgHex;
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.clearRect(0, 0, 512, 512);
 
-  // Subtle top/bottom studio stripes
-  ctx.fillStyle = "rgba(252, 224, 0, 0.14)";
-  ctx.fillRect(96, 154, 320, 6);
-  ctx.fillRect(96, 290, 320, 6);
-
-  // Exact brand text "VND MEDIA"
+  // Crisp "VND MEDIA" brand print
   ctx.fillStyle = textHex;
-  ctx.font = "800 66px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.font = "800 72px 'Plus Jakarta Sans', system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("VND MEDIA", 256, 224);
+  ctx.fillText("VND MEDIA", 256, 232);
 
-  // Small subtitle bar
-  ctx.fillStyle = "rgba(255, 249, 219, 0.72)";
-  ctx.font = "600 20px 'Plus Jakarta Sans', system-ui, sans-serif";
-  ctx.fillText("CREATIVE STUDIO", 256, 268);
+  // Subtle accent underline & studio tag
+  ctx.fillStyle = "rgba(252, 224, 0, 0.7)";
+  ctx.fillRect(136, 274, 240, 5);
+
+  ctx.fillStyle = "rgba(255, 249, 219, 0.85)";
+  ctx.font = "700 22px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.fillText("CREATIVE STUDIO", 256, 306);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -310,29 +307,49 @@ function StylizedCharacter({
             <meshStandardMaterial color={appearance.isSuit ? "#f8fafc" : appearance.topColor} roughness={0.58} />
           </mesh>
 
-          {/* VND MEDIA hoodie back print + soft rounded hood */}
+          {/* VND MEDIA hoodie back print, ribbed hem, kangaroo pocket & draped hood */}
           {appearance.isHoodie ? (
             <>
-              <mesh position={[0, 0.29, -0.132]} rotation={[0, Math.PI, 0]}>
-                <planeGeometry args={[0.32, 0.32]} />
+              {/* Transparent curved-back VND MEDIA print (no square box) */}
+              <mesh position={[0, 0.27, -0.13]} rotation={[0, Math.PI, 0]}>
+                <planeGeometry args={[0.3, 0.3]} />
                 <meshStandardMaterial
                   map={hoodieBackTex}
-                  color={hoodieBackTex ? "#ffffff" : appearance.accentColor}
-                  roughness={0.55}
+                  transparent
+                  alphaTest={0.05}
+                  depthWrite={false}
+                  roughness={0.5}
                   emissive="#fce000"
-                  emissiveIntensity={0.08}
+                  emissiveMap={hoodieBackTex ?? undefined}
+                  emissiveIntensity={0.22}
                 />
               </mesh>
-              <mesh position={[0, 0.46, -0.092]} rotation={[0.42, 0, 0]} scale={[1.12, 0.68, 0.85]} castShadow>
-                <sphereGeometry args={[0.118, 16, 14]} />
-                <meshStandardMaterial color={appearance.topColor} roughness={0.64} />
+              {/* Draped U-shaped hood wrapping around neck & upper back */}
+              <mesh position={[0, 0.48, -0.02]} rotation={[0.55, 0, 0]} castShadow>
+                <torusGeometry args={[0.105, 0.042, 12, 22, Math.PI * 1.45]} />
+                <meshStandardMaterial color={appearance.topColor} roughness={0.68} />
               </mesh>
-              <mesh position={[-0.04, 0.36, 0.125]}>
-                <capsuleGeometry args={[0.006, 0.12, 4, 8]} />
+              <mesh position={[0, 0.43, -0.105]} rotation={[0.25, 0, 0]} scale={[1.2, 0.55, 0.6]} castShadow>
+                <sphereGeometry args={[0.105, 16, 12]} />
+                <meshStandardMaterial color={appearance.topColor} roughness={0.68} />
+              </mesh>
+              {/* Ribbed hoodie waist hem */}
+              <mesh position={[0, 0.035, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.15, 0.72, 1]}>
+                <torusGeometry args={[0.145, 0.022, 10, 24]} />
+                <meshStandardMaterial color={appearance.topColor} roughness={0.72} />
+              </mesh>
+              {/* Front kangaroo pocket */}
+              <mesh position={[0, 0.14, 0.112]} scale={[1.15, 0.7, 0.45]} castShadow>
+                <sphereGeometry args={[0.095, 14, 12]} />
+                <meshStandardMaterial color={appearance.topColor} roughness={0.7} />
+              </mesh>
+              {/* Hoodie drawstrings */}
+              <mesh position={[-0.038, 0.37, 0.125]}>
+                <capsuleGeometry args={[0.006, 0.11, 4, 8]} />
                 <meshStandardMaterial color={appearance.accentColor} roughness={0.5} />
               </mesh>
-              <mesh position={[0.04, 0.36, 0.125]}>
-                <capsuleGeometry args={[0.006, 0.12, 4, 8]} />
+              <mesh position={[0.038, 0.37, 0.125]}>
+                <capsuleGeometry args={[0.006, 0.11, 4, 8]} />
                 <meshStandardMaterial color={appearance.accentColor} roughness={0.5} />
               </mesh>
             </>
@@ -352,7 +369,7 @@ function StylizedCharacter({
             </>
           ) : null}
 
-          {/* Left & Right Natural Elbow-Jointed Arms */}
+          {/* Left & Right Natural Elbow-Jointed Arms (cuffs at WRIST, not elbow) */}
           <group ref={leftArmRef} position={[-0.195, 0.42, 0]}>
             <mesh position={[0.015, -0.01, 0]} castShadow>
               <sphereGeometry args={[0.062, 14, 14]} />
@@ -363,19 +380,20 @@ function StylizedCharacter({
               <meshStandardMaterial color={appearance.topColor} roughness={0.64} />
             </mesh>
             <group ref={leftElbowRef} position={[0, -0.21, 0]}>
-              <mesh position={[0, -0.04, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-                <torusGeometry args={[0.048, 0.01, 8, 16]} />
-                <meshStandardMaterial color={cuffColor} roughness={0.55} />
-              </mesh>
-              <mesh position={[0, -0.11, 0]} castShadow>
-                <capsuleGeometry args={[0.042, 0.14, 8, 14]} />
+              <mesh position={[0, -0.1, 0]} castShadow>
+                <capsuleGeometry args={[0.044, 0.15, 8, 14]} />
                 <meshStandardMaterial
                   color={appearance.isHoodie || appearance.isSuit ? appearance.topColor : appearance.skin}
-                  roughness={0.6}
+                  roughness={0.64}
                 />
               </mesh>
-              <mesh position={[0, -0.22, 0.01]} scale={[0.88, 1.15, 0.72]} castShadow>
-                <sphereGeometry args={[0.046, 14, 14]} />
+              {/* Wrist cuff */}
+              <mesh position={[0, -0.185, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+                <torusGeometry args={[0.042, 0.009, 8, 16]} />
+                <meshStandardMaterial color={cuffColor} roughness={0.6} />
+              </mesh>
+              <mesh position={[0, -0.23, 0.01]} scale={[0.88, 1.15, 0.72]} castShadow>
+                <sphereGeometry args={[0.045, 14, 14]} />
                 <meshStandardMaterial color={appearance.skin} roughness={0.58} />
               </mesh>
             </group>
@@ -391,19 +409,20 @@ function StylizedCharacter({
               <meshStandardMaterial color={appearance.topColor} roughness={0.64} />
             </mesh>
             <group ref={rightElbowRef} position={[0, -0.21, 0]}>
-              <mesh position={[0, -0.04, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-                <torusGeometry args={[0.048, 0.01, 8, 16]} />
-                <meshStandardMaterial color={cuffColor} roughness={0.55} />
-              </mesh>
-              <mesh position={[0, -0.11, 0]} castShadow>
-                <capsuleGeometry args={[0.042, 0.14, 8, 14]} />
+              <mesh position={[0, -0.1, 0]} castShadow>
+                <capsuleGeometry args={[0.044, 0.15, 8, 14]} />
                 <meshStandardMaterial
                   color={appearance.isHoodie || appearance.isSuit ? appearance.topColor : appearance.skin}
-                  roughness={0.6}
+                  roughness={0.64}
                 />
               </mesh>
-              <mesh position={[0, -0.22, 0.01]} scale={[0.88, 1.15, 0.72]} castShadow>
-                <sphereGeometry args={[0.046, 14, 14]} />
+              {/* Wrist cuff */}
+              <mesh position={[0, -0.185, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+                <torusGeometry args={[0.042, 0.009, 8, 16]} />
+                <meshStandardMaterial color={cuffColor} roughness={0.6} />
+              </mesh>
+              <mesh position={[0, -0.23, 0.01]} scale={[0.88, 1.15, 0.72]} castShadow>
+                <sphereGeometry args={[0.045, 14, 14]} />
                 <meshStandardMaterial color={appearance.skin} roughness={0.58} />
               </mesh>
             </group>
@@ -642,7 +661,7 @@ function MeetingStoryRig({
   reducedMotion: boolean;
 }) {
   const { camera } = useThree();
-  const hoodieBackTex = useMemo(() => createVndHoodieBackTexture("#1c1917", "#fce000"), []);
+  const hoodieBackTex = useMemo(() => createVndHoodieBackTexture("#fce000"), []);
 
   useEffect(() => {
     return () => {
@@ -673,10 +692,10 @@ function MeetingStoryRig({
     { x: 2.1, z: 0.1, rotY: -Math.PI * 0.5, startX: 3.6, startZ: 4.4 },
   ];
 
-  // Final collaboration spots for the 2 suited clients (start off-screen behind fog in Scene 01)
+  // Final collaboration spots for the 2 suited clients (start off-screen to the sides in Scene 01 & 02)
   const clientTargets = [
-    { startX: -1.6, startZ: -16, meetX: -2.25, meetZ: -0.45, rotY: Math.PI * 0.42 },
-    { startX: 1.8, startZ: -17, meetX: 2.15, meetZ: -0.95, rotY: -Math.PI * 0.38 },
+    { startX: -10, startZ: -8, meetX: -2.25, meetZ: -0.45, rotY: Math.PI * 0.42 },
+    { startX: 10, startZ: -8.5, meetX: 2.15, meetZ: -0.95, rotY: -Math.PI * 0.38 },
   ];
 
   useFrame((state) => {
