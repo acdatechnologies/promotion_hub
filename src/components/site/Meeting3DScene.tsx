@@ -7,6 +7,7 @@ export interface Meeting3DSceneProps {
   progressRef: React.MutableRefObject<number>;
   isCompact: boolean;
   reducedMotion: boolean;
+  backgroundMode?: "dark" | "ivory";
 }
 
 type CharacterAppearance = {
@@ -862,7 +863,16 @@ function MeetingStoryRig({
   );
 }
 
-export function Meeting3DScene({ progressRef, isCompact, reducedMotion }: Meeting3DSceneProps) {
+export function Meeting3DScene({
+  progressRef,
+  isCompact,
+  reducedMotion,
+  backgroundMode = "dark",
+}: Meeting3DSceneProps) {
+  const isIvory = backgroundMode === "ivory";
+  const bgHex = isIvory ? "#fbf9f1" : "#141210";
+  const floorHex = isIvory ? "#f4efe0" : "#181512";
+
   return (
     <Canvas
       shadows
@@ -876,22 +886,22 @@ export function Meeting3DScene({ progressRef, isCompact, reducedMotion }: Meetin
       gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
       className="h-full w-full"
     >
-      <color attach="background" args={["#141210"]} />
-      <fog attach="fog" args={["#141210", 11, 32]} />
+      <color attach="background" args={[bgHex]} />
+      <fog attach="fog" args={[bgHex, isIvory ? 12 : 11, isIvory ? 34 : 32]} />
 
-      <ambientLight intensity={0.48} color="#fef3c7" />
+      <ambientLight intensity={isIvory ? 0.85 : 0.48} color="#fef3c7" />
       <directionalLight
         position={[5, 8, 6]}
-        intensity={2.4}
+        intensity={isIvory ? 1.85 : 2.4}
         color="#fde68a"
         castShadow
         shadow-mapSize-width={isCompact ? 512 : 1024}
         shadow-mapSize-height={isCompact ? 512 : 1024}
       />
-      <spotLight position={[-5, 6, -4]} angle={0.55} penumbra={0.8} intensity={36} color="#fce000" />
-      <pointLight position={[0, 2.5, 2]} intensity={8} color="#fffbeb" distance={14} />
+      <spotLight position={[-5, 6, -4]} angle={0.55} penumbra={0.8} intensity={isIvory ? 18 : 36} color="#fce000" />
+      <pointLight position={[0, 2.5, 2]} intensity={isIvory ? 4 : 8} color="#fffbeb" distance={14} />
 
-      <Environment preset="sunset" environmentIntensity={0.45} />
+      <Environment preset="sunset" environmentIntensity={isIvory ? 0.55 : 0.45} />
 
       <Suspense fallback={null}>
         <MeetingStoryRig progressRef={progressRef} isCompact={isCompact} reducedMotion={reducedMotion} />
@@ -899,10 +909,17 @@ export function Meeting3DScene({ progressRef, isCompact, reducedMotion }: Meetin
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
         <planeGeometry args={[40, 40]} />
-        <meshStandardMaterial color="#181512" metalness={0.2} roughness={0.82} />
+        <meshStandardMaterial color={floorHex} metalness={0.08} roughness={0.88} />
       </mesh>
 
-      <ContactShadows position={[0, 0.005, 0]} opacity={0.5} scale={16} blur={2.4} far={4} color="#000000" />
+      <ContactShadows
+        position={[0, 0.005, 0]}
+        opacity={isIvory ? 0.25 : 0.5}
+        scale={16}
+        blur={2.4}
+        far={4}
+        color="#000000"
+      />
     </Canvas>
   );
 }

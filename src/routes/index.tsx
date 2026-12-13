@@ -8,7 +8,6 @@ import { HomeIndustriesPreview } from "@/components/site/HomeIndustriesPreview";
 import { HomeMetrics } from "@/components/site/HomeMetrics";
 import { HomePackagesPreview } from "@/components/site/HomePackagesPreview";
 import { HomeTestimonials } from "@/components/site/HomeTestimonials";
-import { MeetingStorySection } from "@/components/site/MeetingStorySection";
 import { PackageFaqs } from "@/components/site/PackageFaqs";
 import { PageLayout } from "@/components/site/PageLayout";
 import { ScrollExperience } from "@/components/site/ScrollExperience";
@@ -45,7 +44,6 @@ function Index() {
       <HomeIndustriesPreview />
       <HomePackagesPreview />
       <WhyUs />
-      <MeetingStorySection />
       <HomeTestimonials />
       <PackageFaqs />
       <CtaBanner />
