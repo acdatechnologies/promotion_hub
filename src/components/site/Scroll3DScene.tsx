@@ -297,10 +297,12 @@ function AngelWing({
 
 function GallopingHorse({
   progressRef,
+  isCompact,
   reducedMotion,
   horsePosRef,
 }: {
   progressRef: React.MutableRefObject<number>;
+  isCompact: boolean;
   reducedMotion: boolean;
   horsePosRef: React.MutableRefObject<THREE.Vector3>;
 }) {
@@ -392,12 +394,14 @@ function GallopingHorse({
 
     const p = THREE.MathUtils.clamp(progressRef.current, 0, 1);
 
-    // Horse starts far away in the background (z = -34) and charges directly toward the camera (z = 2.4)
-    const targetZ = THREE.MathUtils.lerp(-34, 2.4, Math.pow(p, 0.92));
+    // On mobile, start closer so the Angel Horse is immediately visible in clear focus
+    const startZ = isCompact ? -3.5 : -34;
+    const endZ = isCompact ? 2.1 : 2.4;
+    const targetZ = THREE.MathUtils.lerp(startZ, endZ, Math.pow(p, 0.92));
     // Slight natural lateral arc so the approach feels organic, ending dead-center in front of viewer
-    const targetX = Math.sin(p * Math.PI) * -0.45;
+    const targetX = Math.sin(p * Math.PI) * (isCompact ? -0.2 : -0.45);
     // Scale increases naturally as the horse approaches (raw Horse.glb height ~183 units)
-    const targetScale = THREE.MathUtils.lerp(0.0058, 0.0142, p);
+    const targetScale = THREE.MathUtils.lerp(isCompact ? 0.0105 : 0.0058, isCompact ? 0.0135 : 0.0142, p);
 
     groupRef.current.position.x = THREE.MathUtils.lerp(groupRef.current.position.x, targetX, 0.1);
     groupRef.current.position.z = THREE.MathUtils.lerp(groupRef.current.position.z, targetZ, 0.1);
@@ -428,7 +432,11 @@ function GallopingHorse({
   });
 
   return (
-    <group ref={groupRef} position={[0, 0, -34]} scale={0.0058}>
+    <group
+      ref={groupRef}
+      position={[0, 0, isCompact ? -3.5 : -34]}
+      scale={isCompact ? 0.0105 : 0.0058}
+    >
       <primitive object={horseScene} />
       <AngelWing side={1} wingRef={leftWingRef} />
       <AngelWing side={-1} wingRef={rightWingRef} />
@@ -552,24 +560,23 @@ function ScrollCameraRig({
 
   useFrame(() => {
     const p = THREE.MathUtils.clamp(progressRef.current, 0, 1);
-    const zOffset = isCompact ? 2.4 : 0;
 
     // Camera moves closer & slightly lower as the horse approaches
-    const camX = Math.sin(p * Math.PI * 1.25) * (isCompact ? 0.45 : 1.15);
-    const camY = THREE.MathUtils.lerp(isCompact ? 1.75 : 1.55, isCompact ? 1.25 : 1.15, p);
-    const camZ = THREE.MathUtils.lerp(8.8 + zOffset, 5.7 + zOffset, p);
+    const camX = Math.sin(p * Math.PI * 1.25) * (isCompact ? 0.35 : 1.15);
+    const camY = THREE.MathUtils.lerp(isCompact ? 1.55 : 1.55, isCompact ? 1.3 : 1.15, p);
+    const camZ = THREE.MathUtils.lerp(isCompact ? 9.4 : 8.8, isCompact ? 7.6 : 5.7, p);
 
     desiredPos.set(camX, camY, camZ);
     camera.position.lerp(desiredPos, 0.09);
 
-    // On portrait mobile, look slightly lower so the horse sits in the upper-center above text
-    const lookY = THREE.MathUtils.lerp(isCompact ? 0.45 : 0.75, isCompact ? 0.95 : 1.35, p);
+    // Keep the Angel Horse & wings centered in the viewport
+    const lookY = THREE.MathUtils.lerp(isCompact ? 1.1 : 0.75, isCompact ? 1.25 : 1.35, p);
     desiredLook.set(horsePosRef.current.x * 0.6, lookY, horsePosRef.current.z + 0.5);
     currentLook.lerp(desiredLook, 0.1);
     camera.lookAt(currentLook);
 
     if (camera instanceof THREE.PerspectiveCamera) {
-      const targetFov = THREE.MathUtils.lerp(isCompact ? 64 : 52, isCompact ? 52 : 39, p);
+      const targetFov = THREE.MathUtils.lerp(isCompact ? 58 : 52, isCompact ? 52 : 39, p);
       if (Math.abs(camera.fov - targetFov) > 0.05) {
         camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.08);
         camera.updateProjectionMatrix();
@@ -602,7 +609,7 @@ export function Scroll3DScene({ progressRef, isCompact, reducedMotion }: Scroll3
       className="h-full w-full"
     >
       <color attach="background" args={["#141210"]} />
-      <fog attach="fog" args={["#141210", 9, 42]} />
+      <fog attach="fog" args={["#141210", isCompact ? 16 : 9, isCompact ? 55 : 42]} />
 
       {/* Cinematic warm rim & key lighting */}
       <ambientLight intensity={0.4} color="#fef3c7" />
@@ -641,6 +648,7 @@ export function Scroll3DScene({ progressRef, isCompact, reducedMotion }: Scroll3
       <Suspense fallback={null}>
         <GallopingHorse
           progressRef={progressRef}
+          isCompact={isCompact}
           reducedMotion={reducedMotion}
           horsePosRef={horsePosRef}
         />

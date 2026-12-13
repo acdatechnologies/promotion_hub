@@ -153,7 +153,31 @@ export function ScrollExperience() {
     };
   }, [mounted, reducedMotion, isCompact]);
 
-  // Keep 3D progress synced when user taps a stage pill on mobile/tablet
+  // On mobile/tablet: non-pinned ScrollTrigger drives horse gallop smoothly on scroll
+  useEffect(() => {
+    if (!mounted || reducedMotion || !isCompact || !sectionRef.current) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: "top 90%",
+        end: "bottom 15%",
+        scrub: 0.6,
+        onUpdate: (self) => {
+          progressRef.current = self.progress;
+        },
+      });
+    }, sectionRef);
+
+    return () => {
+      ctx.revert();
+    };
+  }, [mounted, reducedMotion, isCompact]);
+
+  // Also sync 3D progress when user taps a stage pill on mobile/tablet
   useEffect(() => {
     if (isCompact) {
       progressRef.current = (activeStage + 0.5) / processSteps.length;
@@ -165,7 +189,7 @@ export function ScrollExperience() {
     const caption = stageCaptions[activeStage] ?? stageCaptions[0];
 
     return (
-      <section aria-label="Our 4-step growth engine" className="px-4 py-8 sm:px-8">
+      <section ref={sectionRef} aria-label="Our 4-step growth engine" className="px-4 py-8 sm:px-8">
         <div className="mx-auto max-w-7xl overflow-hidden rounded-[1.75rem] border border-ink/15 bg-ink text-background shadow-lift">
           {/* Top badge */}
           <div className="flex items-center justify-between gap-2 px-5 pt-5">
