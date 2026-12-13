@@ -188,3 +188,58 @@ export const packageFaqs = [
     a: "Yes, you can start with Bronze or Silver and scale up to Gold, Diamond or Platinum in any upcoming billing cycle as your campaigns grow.",
   },
 ] as const;
+
+export const homeStats = [
+  { value: "8–24", label: "Videos Produced Monthly" },
+  { value: "16+", label: "Local Industry Playbooks" },
+  { value: "6", label: "Platforms Handled Daily" },
+  { value: "2x", label: "Revision Rounds Per Edit" },
+] as const;
+
+export const homeChallenges = [
+  {
+    problem: "“No time to shoot between running my business.”",
+    solutionTitle: "Batch-Shot on Your Schedule",
+    solution:
+      "We visit your showroom, clinic, or office on agreed shoot days and capture a full month of reels efficiently—no dancing or awkward trends required.",
+  },
+  {
+    problem: "“Our posts get random views, not local enquiries.”",
+    solutionTitle: "Built for Local Calls & Walk-Ins",
+    solution:
+      "We script in Tamil, English, or Tanglish around real offers, local discovery keywords, WhatsApp optimization, and Google My Business visibility.",
+  },
+  {
+    problem: "“Managing separate freelancers is exhausting.”",
+    solutionTitle: "One Team Under One Roof",
+    solution:
+      "Strategy, script writing, filming, editing, account handling, scheduled publishing, and monthly reports—all handled by VNDMedia Group in Palani.",
+  },
+] as const;
+
+export const homeFormats = [
+  {
+    title: "Showroom & Product Spotlights",
+    description: "Crisp walkthroughs, new-arrival reveals, and close-up product reels that bring foot traffic.",
+  },
+  {
+    title: "Founder & Doctor Explainers",
+    description: "Authority-building talking-head clips where we script every line so you speak with confidence.",
+  },
+  {
+    title: "Festive & Offer Campaigns",
+    description: "Timely promotional reels for seasonal sales, weekend specials, and local festival launches.",
+  },
+  {
+    title: "Behind-the-Scenes & Craft",
+    description: "Authentic process stories from your kitchen, workshop, or studio that build instant neighborhood trust.",
+  },
+  {
+    title: "Customer FAQs & Trust Clips",
+    description: "Short, clear answers to the exact questions buyers ask before visiting or messaging you.",
+  },
+  {
+    title: "WhatsApp & Google Growth",
+    description: "Comment automation, Business WhatsApp setup, and Google My Business optimization to capture leads.",
+  },
+] as const;

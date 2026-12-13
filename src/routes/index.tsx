@@ -2,8 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { Hero } from "@/components/site/Hero";
+import { HomeChallenges } from "@/components/site/HomeChallenges";
+import { HomeFormats } from "@/components/site/HomeFormats";
+import { HomeGrowthPreview } from "@/components/site/HomeGrowthPreview";
 import { HomeHighlights } from "@/components/site/HomeHighlights";
+import { HomeProofStrip } from "@/components/site/HomeProofStrip";
 import { PageLayout } from "@/components/site/PageLayout";
+import { ProcessSteps } from "@/components/site/ProcessSteps";
 import { WhyUs } from "@/components/site/WhyUs";
 
 const title = "Promotion Hub — Your Neighborhood Social Media Partner";
@@ -30,7 +35,12 @@ function Index() {
   return (
     <PageLayout>
       <Hero />
+      <HomeProofStrip />
+      <HomeChallenges />
       <HomeHighlights />
+      <HomeFormats />
+      <ProcessSteps />
+      <HomeGrowthPreview />
       <WhyUs />
       <CtaBanner />
     </PageLayout>
