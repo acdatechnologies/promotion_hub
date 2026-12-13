@@ -1,10 +1,11 @@
+import { Link } from "@tanstack/react-router";
 import { Check, Star } from "lucide-react";
 
 import { formatRupees, includedInEvery, packages } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
 import { SectionHeading, pillClass } from "./shared";
 
-export function Packages({ onChoose }: { onChoose: (name: string) => void }) {
+export function Packages({ onChoose }: { onChoose?: (name: string) => void }) {
   return (
     <section id="packages" className="relative scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
       <div className="mx-auto max-w-[88rem]">
@@ -64,9 +65,10 @@ export function Packages({ onChoose }: { onChoose: (name: string) => void }) {
                   </li>
                 ))}
               </ul>
-              <a
-                href="#contact"
-                onClick={() => onChoose(pkg.name)}
+              <Link
+                to="/contact"
+                search={{ package: pkg.name }}
+                onClick={() => onChoose?.(pkg.name)}
                 className={pillClass(
                   pkg.featured ? "ink" : "outline",
                   cn(
@@ -76,7 +78,7 @@ export function Packages({ onChoose }: { onChoose: (name: string) => void }) {
                 )}
               >
                 Choose {pkg.name}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

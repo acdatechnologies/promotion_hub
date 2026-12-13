@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 
 import type { CSSProperties } from "react";
-import { PillLink, Sparkle } from "./shared";
+import { PillRouterLink, Sparkle } from "./shared";
 
 const steps = ["Plan", "Create", "Publish", "Measure"];
 
@@ -37,9 +37,9 @@ export function CtaBanner() {
             </span>
           ))}
         </p>
-        <PillLink href="#contact" variant="ink" className="btn-sheen mt-10 px-8 py-4 text-base">
+        <PillRouterLink to="/contact" variant="ink" className="btn-sheen mt-10 px-8 py-4 text-base">
           Start Your Growth Journey <ArrowUpRight className="size-4" />
-        </PillLink>
+        </PillRouterLink>
       </div>
     </section>
   );

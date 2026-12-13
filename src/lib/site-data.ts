@@ -10,12 +10,12 @@ export const contact = {
 } as const;
 
 export const navLinks = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Industries", href: "#industries" },
-  { label: "Packages", href: "#packages" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Industries", href: "/industries" },
+  { label: "Packages", href: "/packages" },
+  { label: "Contact", href: "/contact" },
 ] as const;
 
 export const includedInEvery = [
@@ -103,3 +103,88 @@ export const aboutContent = {
 } as const;
 
 export const formatRupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
+
+export const homeHighlights = [
+  {
+    eyebrow: "About Us",
+    title: "Built for Local Brands",
+    description:
+      "From VNDMedia Group in Anna Nagar, Palani—one dedicated team handling strategy, shoots, edits and publishing.",
+    to: "/about",
+    cta: "Meet Promotion Hub",
+  },
+  {
+    eyebrow: "Services",
+    title: "7 End-to-End Services",
+    description:
+      "Script writing, studio-grade production, editing, account handling, scheduling and monthly analytics.",
+    to: "/services",
+    cta: "Explore Services",
+  },
+  {
+    eyebrow: "Industries",
+    title: "16+ Market Verticals",
+    description:
+      "Tailored reels and visual hooks for clinics, showrooms, textiles, jewellery, real estate and more.",
+    to: "/industries",
+    cta: "View Industries",
+  },
+  {
+    eyebrow: "Packages",
+    title: "Plans from ₹20,000/mo",
+    description:
+      "Five transparent monthly packages delivering 8 to 24 videos per month with zero hidden agency fees.",
+    to: "/packages",
+    cta: "Compare Packages",
+  },
+] as const;
+
+export const processSteps = [
+  {
+    step: "01",
+    title: "Plan",
+    subtitle: "Monthly Content Calendar & Scripts",
+    description:
+      "Before each month starts, we lock in your campaign themes, trending hooks, offers and Tamil/English scripts tailored to your customers.",
+  },
+  {
+    step: "02",
+    title: "Create",
+    subtitle: "On-Site Production & Crisp Editing",
+    description:
+      "Our crew visits on agreed shoot days with pro lighting and audio, then edits with clean cuts, captions, color grading and 2 revision rounds.",
+  },
+  {
+    step: "03",
+    title: "Publish",
+    subtitle: "Scheduled Posting & Automation",
+    description:
+      "Approved reels go live right on schedule across Instagram, Facebook, YouTube Shorts and WhatsApp—backed by comment automation.",
+  },
+  {
+    step: "04",
+    title: "Measure",
+    subtitle: "Monthly Performance Report",
+    description:
+      "Every month closes with a clear report on reach, engagement and lead trends so next month's content performs even stronger.",
+  },
+] as const;
+
+export const packageFaqs = [
+  {
+    q: "How many shoot days are included per month?",
+    a: "We batch-shoot your monthly videos efficiently on agreed shoot days at your business location, so your daily operations are never disrupted.",
+  },
+  {
+    q: "Can we shoot videos in Tamil, English or both?",
+    a: "Yes. Our scriptwriters and editors create content in Tamil, English or Tanglish—complete with on-screen captions matched to your local audience.",
+  },
+  {
+    q: "Are revisions included if we want changes to an edit?",
+    a: "Every video includes up to 2 revision rounds during editing before it is approved and scheduled for publishing.",
+  },
+  {
+    q: "Can I upgrade or switch my package later?",
+    a: "Yes, you can start with Bronze or Silver and scale up to Gold, Diamond or Platinum in any upcoming billing cycle as your campaigns grow.",
+  },
+] as const;

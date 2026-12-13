@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { ArrowRight, ArrowUpRight, Play, Sparkles, TrendingUp } from "lucide-react";
 
-import { Eyebrow, PillLink, Sparkle } from "./shared";
+import { Eyebrow, PillRouterLink, Sparkle } from "./shared";
 
 export function Hero() {
   return (
@@ -53,12 +53,12 @@ export function Hero() {
             className="hero-enter mt-9 flex flex-wrap gap-3"
             style={{ "--delay": "270ms" } as CSSProperties}
           >
-            <PillLink href="#services" className="btn-sheen px-7 py-3.5 text-base">
+            <PillRouterLink to="/services" className="btn-sheen px-7 py-3.5 text-base">
               Explore Our Services <ArrowRight className="size-4" />
-            </PillLink>
-            <PillLink href="#contact" variant="ink" className="btn-sheen px-7 py-3.5 text-base">
+            </PillRouterLink>
+            <PillRouterLink to="/contact" variant="ink" className="btn-sheen px-7 py-3.5 text-base">
               Get Started <ArrowUpRight className="size-4" />
-            </PillLink>
+            </PillRouterLink>
           </div>
           <p
             className="hero-enter mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold tracking-wide text-foreground/70"

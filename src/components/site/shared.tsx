@@ -1,4 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
+import { Link, type LinkProps } from "@tanstack/react-router";
 
 import { cn } from "@/lib/utils";
 
@@ -47,6 +48,37 @@ export function PillLink({
   ...props
 }: ComponentProps<"a"> & { variant?: keyof typeof pillVariants }) {
   return <a className={pillClass(variant, className)} {...props} />;
+}
+
+export function PillRouterLink({
+  variant = "sun",
+  className,
+  ...props
+}: LinkProps & { variant?: keyof typeof pillVariants; className?: string }) {
+  return <Link className={pillClass(variant, className)} {...props} />;
+}
+
+export function PageHeader({
+  eyebrow,
+  children,
+  sub,
+}: {
+  eyebrow: string;
+  children: ReactNode;
+  sub?: string;
+}) {
+  return (
+    <section className="relative isolate overflow-hidden border-b border-border/60 px-5 pt-14 pb-12 sm:px-8 lg:pt-20 lg:pb-16">
+      <div className="glow pulse-glow -top-24 right-[-10%] -z-10 size-[32rem] opacity-55" aria-hidden="true" />
+      <div className="mx-auto max-w-7xl">
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h1 className="mt-5 max-w-4xl text-4xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl">
+          {children}
+        </h1>
+        {sub ? <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{sub}</p> : null}
+      </div>
+    </section>
+  );
 }
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {

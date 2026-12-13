@@ -1,22 +1,74 @@
+import { Link } from "@tanstack/react-router";
+import { Mail, MapPin, Phone } from "lucide-react";
+
 import { contact, navLinks } from "@/lib/site-data";
 import { BrandMark } from "./shared";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border px-5 py-10 sm:px-8">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 md:flex-row">
-        <a href="#home" className="flex items-center gap-3">
-          <BrandMark className="size-9" />
-          <span className="font-extrabold tracking-tight">
-            Promotion <span className="serif-accent text-lg">Hub</span>
-          </span>
-        </a>
-        <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-          {navLinks.map((link) => (
-            <a key={link.href} href={link.href} className="transition-colors hover:text-foreground">{link.label}</a>
-          ))}
-        </nav>
-        <p className="text-sm text-muted-foreground">{contact.tagline}</p>
+    <footer className="border-t border-border bg-card/40 px-5 py-14 sm:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1.2fr_0.8fr_1fr]">
+        <div>
+          <Link to="/" className="inline-flex items-center gap-3">
+            <BrandMark className="size-10" />
+            <span className="text-lg font-extrabold tracking-tight">
+              Promotion <span className="serif-accent text-xl">Hub</span>
+            </span>
+          </Link>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            {contact.tagline}. Full-service video production, content planning, and social media
+            management from VNDMedia Group.
+          </p>
+        </div>
+
+        <div>
+          <h3 className="text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">Pages</h3>
+          <nav aria-label="Footer" className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                to={link.href}
+                className="font-medium text-foreground/80 transition-colors hover:text-foreground"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <div>
+          <h3 className="text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">Reach Us</h3>
+          <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
+            <li className="flex items-start gap-2.5">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-amber" aria-hidden="true" />
+              <span>{contact.address}</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <Phone className="size-4 shrink-0 text-amber" aria-hidden="true" />
+              <span>
+                {contact.phones.map((phone, i) => (
+                  <span key={phone}>
+                    {i > 0 ? " / " : null}
+                    <a href={`tel:+91${phone.replace(/\s/g, "")}`} className="hover:text-foreground hover:underline">
+                      {phone}
+                    </a>
+                  </span>
+                ))}
+              </span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <Mail className="size-4 shrink-0 text-amber" aria-hidden="true" />
+              <a href={`mailto:${contact.email}`} className="break-all hover:text-foreground hover:underline">
+                {contact.email}
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="mx-auto mt-10 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row">
+        <p>© {new Date().getFullYear()} {contact.brand} · VNDMedia Group</p>
+        <p>{contact.website}</p>
       </div>
     </footer>
   );

@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { PillLink, SectionHeading } from "./shared";
+import { PillRouterLink, SectionHeading } from "./shared";
 
 type Category = "All" | "Lifestyle & Care" | "Retail & Luxury" | "Business & B2B";
 
@@ -153,9 +153,9 @@ export function Industries() {
               Don't see your exact niche? <span className="serif-accent text-primary">We script custom concepts</span> for every local brand.
             </p>
           </div>
-          <PillLink href="#contact" className="btn-sheen shrink-0 px-6 py-3">
+          <PillRouterLink to="/contact" className="btn-sheen shrink-0 px-6 py-3">
             Pitch Your Niche <ArrowUpRight className="size-4" />
-          </PillLink>
+          </PillRouterLink>
         </div>
       </div>
     </section>

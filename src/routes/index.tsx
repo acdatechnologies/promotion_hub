@@ -1,15 +1,9 @@
-import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { About } from "@/components/site/About";
-import { Contact } from "@/components/site/Contact";
 import { CtaBanner } from "@/components/site/CtaBanner";
-import { Footer } from "@/components/site/Footer";
 import { Hero } from "@/components/site/Hero";
-import { Industries } from "@/components/site/Industries";
-import { Navbar } from "@/components/site/Navbar";
-import { Packages } from "@/components/site/Packages";
-import { Services } from "@/components/site/Services";
+import { HomeHighlights } from "@/components/site/HomeHighlights";
+import { PageLayout } from "@/components/site/PageLayout";
 import { WhyUs } from "@/components/site/WhyUs";
 
 const title = "Promotion Hub — Your Neighborhood Social Media Partner";
@@ -33,22 +27,12 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [selectedPackage, setSelectedPackage] = useState("");
-
   return (
-    <div className="min-h-screen overflow-x-clip">
-      <Navbar />
-      <main>
-        <Hero />
-        <About />
-        <Services />
-        <Industries />
-        <Packages onChoose={setSelectedPackage} />
-        <WhyUs />
-        <CtaBanner />
-        <Contact selectedPackage={selectedPackage} onPackageChange={setSelectedPackage} />
-      </main>
-      <Footer />
-    </div>
+    <PageLayout>
+      <Hero />
+      <HomeHighlights />
+      <WhyUs />
+      <CtaBanner />
+    </PageLayout>
   );
 }
