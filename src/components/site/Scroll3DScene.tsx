@@ -394,14 +394,14 @@ function GallopingHorse({
 
     const p = THREE.MathUtils.clamp(progressRef.current, 0, 1);
 
-    // On mobile, start closer so the Angel Horse is immediately visible in clear focus
-    const startZ = isCompact ? -3.5 : -34;
+    // On mobile, start at z=-7.5 so the Angel Horse is clearly visible at Stage 01 and gallops forward
+    const startZ = isCompact ? -7.5 : -34;
     const endZ = isCompact ? 2.1 : 2.4;
     const targetZ = THREE.MathUtils.lerp(startZ, endZ, Math.pow(p, 0.92));
     // Slight natural lateral arc so the approach feels organic, ending dead-center in front of viewer
-    const targetX = Math.sin(p * Math.PI) * (isCompact ? -0.2 : -0.45);
+    const targetX = Math.sin(p * Math.PI) * (isCompact ? -0.25 : -0.45);
     // Scale increases naturally as the horse approaches (raw Horse.glb height ~183 units)
-    const targetScale = THREE.MathUtils.lerp(isCompact ? 0.0105 : 0.0058, isCompact ? 0.0135 : 0.0142, p);
+    const targetScale = THREE.MathUtils.lerp(isCompact ? 0.0088 : 0.0058, isCompact ? 0.0132 : 0.0142, p);
 
     groupRef.current.position.x = THREE.MathUtils.lerp(groupRef.current.position.x, targetX, 0.1);
     groupRef.current.position.z = THREE.MathUtils.lerp(groupRef.current.position.z, targetZ, 0.1);
@@ -569,8 +569,8 @@ function ScrollCameraRig({
     desiredPos.set(camX, camY, camZ);
     camera.position.lerp(desiredPos, 0.09);
 
-    // Keep the Angel Horse & wings centered in the viewport
-    const lookY = THREE.MathUtils.lerp(isCompact ? 1.1 : 0.75, isCompact ? 1.25 : 1.35, p);
+    // On portrait mobile, look slightly lower so the horse sits in the upper-center above the 4 stage cards
+    const lookY = THREE.MathUtils.lerp(isCompact ? 0.55 : 0.75, isCompact ? 1.0 : 1.35, p);
     desiredLook.set(horsePosRef.current.x * 0.6, lookY, horsePosRef.current.z + 0.5);
     currentLook.lerp(desiredLook, 0.1);
     camera.lookAt(currentLook);

@@ -64,7 +64,7 @@ export function ScrollExperience() {
   }, []);
 
   useEffect(() => {
-    if (!mounted || reducedMotion || isCompact || !sectionRef.current) return;
+    if (!mounted || reducedMotion || !sectionRef.current) return;
 
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ ignoreMobileResize: true });
@@ -152,123 +152,6 @@ export function ScrollExperience() {
       ctx.revert();
     };
   }, [mounted, reducedMotion, isCompact]);
-
-  // On mobile/tablet: non-pinned ScrollTrigger drives horse gallop smoothly on scroll
-  useEffect(() => {
-    if (!mounted || reducedMotion || !isCompact || !sectionRef.current) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-    ScrollTrigger.config({ ignoreMobileResize: true });
-
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top 90%",
-        end: "bottom 15%",
-        scrub: 0.6,
-        onUpdate: (self) => {
-          progressRef.current = self.progress;
-        },
-      });
-    }, sectionRef);
-
-    return () => {
-      ctx.revert();
-    };
-  }, [mounted, reducedMotion, isCompact]);
-
-  // Also sync 3D progress when user taps a stage pill on mobile/tablet
-  useEffect(() => {
-    if (isCompact) {
-      progressRef.current = (activeStage + 0.5) / processSteps.length;
-    }
-  }, [isCompact, activeStage]);
-
-  if (isCompact && !reducedMotion) {
-    const active = processSteps[activeStage] ?? processSteps[0];
-    const caption = stageCaptions[activeStage] ?? stageCaptions[0];
-
-    return (
-      <section ref={sectionRef} aria-label="Our 4-step growth engine" className="px-4 py-8 sm:px-8">
-        <div className="mx-auto max-w-7xl overflow-hidden rounded-[1.75rem] border border-ink/15 bg-ink text-background shadow-lift">
-          {/* Top badge */}
-          <div className="flex items-center justify-between gap-2 px-5 pt-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-background/15 bg-ink/60 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-primary uppercase">
-              <span className="size-1.5 animate-pulse rounded-full bg-primary" />
-              4-Stage Growth Engine
-            </div>
-            <span className="text-xs font-semibold tracking-widest text-background/65">
-              {String(activeStage + 1).padStart(2, "0")} / 04
-            </span>
-          </div>
-
-          {/* Dedicated 3D Angel Horse viewport */}
-          <div className="relative h-[270px] w-full sm:h-[340px]">
-            {mounted && webglReady ? (
-              <Suspense
-                fallback={
-                  <div
-                    className="h-full w-full"
-                    style={{
-                      background:
-                        "radial-gradient(circle at 50% 50%, rgba(250, 204, 21, 0.16), transparent 65%)",
-                    }}
-                  />
-                }
-              >
-                <LazyScroll3DScene
-                  progressRef={progressRef}
-                  isCompact={isCompact}
-                  reducedMotion={reducedMotion}
-                />
-              </Suspense>
-            ) : null}
-          </div>
-
-          {/* Interactive Stage Selector Pills */}
-          <div className="grid grid-cols-4 gap-1.5 px-4" role="tablist" aria-label="Growth stages">
-            {processSteps.map((s, idx) => {
-              const isSelected = idx === activeStage;
-              return (
-                <button
-                  key={s.step}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setActiveStage(idx)}
-                  className={`rounded-xl border px-2 py-2 text-center text-[11px] font-bold transition-all ${
-                    isSelected
-                      ? "border-primary bg-primary text-ink"
-                      : "border-background/15 bg-background/5 text-background/70"
-                  }`}
-                >
-                  {s.title}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Active Stage Details */}
-          <div key={activeStage} className="hero-enter px-5 pt-5 pb-6">
-            <p className="text-[11px] font-bold tracking-[0.2em] text-primary uppercase">
-              {caption.badge}
-            </p>
-            <h2 className="mt-1.5 text-3xl leading-[1.05] font-extrabold tracking-tight text-background">
-              {active.title}. <span className="serif-accent text-primary">{caption.accent}</span>
-            </h2>
-            <p className="mt-1.5 text-sm font-semibold text-background/90">{active.subtitle}</p>
-            <p className="mt-2 text-xs leading-relaxed text-background/75">{active.description}</p>
-
-            <div className="mt-5">
-              <PillRouterLink to="/packages" variant="sun" className="btn-sheen w-full py-3 text-xs">
-                View Growth Packages <ArrowUpRight className="size-4" />
-              </PillRouterLink>
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   if (reducedMotion) {
     return (
