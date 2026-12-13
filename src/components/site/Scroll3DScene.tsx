@@ -71,14 +71,36 @@ const DUST_FRAGMENT_SHADER = /* glsl */ `
 
 // Promotion Hub theme palette for the 3D Angel Horse
 const COLOR_INK = new THREE.Color("#1c1917");
-const COLOR_AMBER = new THREE.Color("#d99b00");
+const COLOR_AMBER = new THREE.Color("#e6a800");
 const COLOR_SUN = new THREE.Color("#fce000");
-const COLOR_IVORY = new THREE.Color("#fff8d6");
+const COLOR_IVORY = new THREE.Color("#fff9db");
 
 /**
- * Builds a low-poly faceted angel wing using layered feather blades in
- * Promotion Hub's sun-yellow, golden-amber, and ivory-cream palette.
+ * Creates a sculpted low-poly feather blade geometry (curved vane + tapered tip)
+ * using ExtrudeGeometry so wings look like real feathered angel wings, not spikes.
  */
+function createFeatherGeometry(length: number, width: number) {
+  const shape = new THREE.Shape();
+  const hw = width * 0.5;
+  shape.moveTo(0, 0);
+  shape.bezierCurveTo(hw * 0.9, -length * 0.18, hw, -length * 0.62, hw * 0.45, -length * 0.9);
+  shape.quadraticCurveTo(0, -length * 1.03, -hw * 0.35, -length * 0.88);
+  shape.bezierCurveTo(-hw * 0.85, -length * 0.58, -hw * 0.75, -length * 0.18, 0, 0);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 1.6,
+    bevelEnabled: true,
+    bevelThickness: 0.7,
+    bevelSize: 0.6,
+    bevelSegments: 1,
+    curveSegments: 4,
+  });
+  geo.center();
+  // Shift pivot to the quill root (top of feather)
+  geo.translate(0, -length * 0.45, 0);
+  return geo;
+}
+
 function AngelWing({
   side,
   wingRef,
@@ -86,76 +108,137 @@ function AngelWing({
   side: 1 | -1;
   wingRef: React.RefObject<THREE.Group | null>;
 }) {
-  // 7 primary outer feathers + 5 secondary inner feathers fanned outward
-  const primaryFeathers = [
-    { len: 112, width: 15, x: 24, y: 18, z: -4, rz: 0.58, ry: -0.18, color: "#fff8d6" },
-    { len: 106, width: 14.5, x: 34, y: 12, z: -10, rz: 0.42, ry: -0.15, color: "#fff8d6" },
-    { len: 96, width: 14, x: 42, y: 5, z: -15, rz: 0.26, ry: -0.12, color: "#fce000" },
-    { len: 84, width: 13.5, x: 48, y: -2, z: -20, rz: 0.1, ry: -0.09, color: "#fce000" },
-    { len: 72, width: 13, x: 50, y: -9, z: -24, rz: -0.06, ry: -0.06, color: "#f5b700" },
-    { len: 60, width: 12, x: 48, y: -15, z: -28, rz: -0.22, ry: -0.04, color: "#f5b700" },
-    { len: 48, width: 11, x: 42, y: -20, z: -31, rz: -0.38, ry: -0.02, color: "#d99b00" },
+  // Build shared sculpted feather geometries once
+  const { primaryGeos, secondaryGeos, covertGeos, archGeo } = useMemo(() => {
+    const pGeos = [108, 102, 94, 84, 74, 64, 54, 44].map((len, i) =>
+      createFeatherGeometry(len, 16 - i * 0.6),
+    );
+    const sGeos = [66, 60, 54, 48, 42, 36].map((len, i) =>
+      createFeatherGeometry(len, 14 - i * 0.5),
+    );
+    const cGeos = [38, 34, 30, 26, 22].map((len) => createFeatherGeometry(len, 12));
+
+    // Smooth arched wing-bone spine sweeping up, out, and back
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(side * 22, 34, -8),
+      new THREE.Vector3(side * 56, 52, -22),
+      new THREE.Vector3(side * 92, 42, -36),
+    ]);
+    const spine = new THREE.TubeGeometry(curve, 10, 4.2, 5, false);
+
+    return { primaryGeos: pGeos, secondaryGeos: sGeos, covertGeos: cGeos, archGeo: spine };
+  }, [side]);
+
+  useEffect(() => {
+    return () => {
+      primaryGeos.forEach((g) => g.dispose());
+      secondaryGeos.forEach((g) => g.dispose());
+      covertGeos.forEach((g) => g.dispose());
+      archGeo.dispose();
+    };
+  }, [primaryGeos, secondaryGeos, covertGeos, archGeo]);
+
+  // Feather anchor points following the arched wing spine, fanning gracefully down & back
+  const primaries = [
+    { x: 92, y: 42, z: -36, rx: 0.25, ry: side * -0.35, rz: side * 0.92, color: "#fff9db" },
+    { x: 82, y: 45, z: -32, rx: 0.24, ry: side * -0.3, rz: side * 0.74, color: "#fff9db" },
+    { x: 70, y: 48, z: -28, rx: 0.22, ry: side * -0.25, rz: side * 0.56, color: "#fef08a" },
+    { x: 58, y: 50, z: -23, rx: 0.2, ry: side * -0.2, rz: side * 0.4, color: "#fce000" },
+    { x: 46, y: 47, z: -18, rx: 0.18, ry: side * -0.16, rz: side * 0.26, color: "#fce000" },
+    { x: 34, y: 41, z: -13, rx: 0.16, ry: side * -0.12, rz: side * 0.14, color: "#f5b700" },
+    { x: 23, y: 32, z: -8, rx: 0.14, ry: side * -0.08, rz: side * 0.04, color: "#f5b700" },
+    { x: 13, y: 20, z: -4, rx: 0.12, ry: side * -0.05, rz: side * -0.06, color: "#e6a800" },
   ];
 
-  const covertFeathers = [
-    { len: 56, width: 13, x: 18, y: 12, z: 0, rz: 0.46, color: "#fce000" },
-    { len: 52, width: 12.5, x: 26, y: 6, z: -5, rz: 0.28, color: "#fce000" },
-    { len: 46, width: 12, x: 32, y: 0, z: -10, rz: 0.1, color: "#f5b700" },
-    { len: 40, width: 11.5, x: 34, y: -6, z: -14, rz: -0.08, color: "#d99b00" },
+  const secondaries = [
+    { x: 74, y: 44, z: -25, rx: 0.2, ry: side * -0.24, rz: side * 0.64, color: "#fce000" },
+    { x: 62, y: 47, z: -20, rx: 0.18, ry: side * -0.2, rz: side * 0.46, color: "#fce000" },
+    { x: 49, y: 45, z: -15, rx: 0.16, ry: side * -0.15, rz: side * 0.3, color: "#f5b700" },
+    { x: 37, y: 40, z: -10, rx: 0.14, ry: side * -0.1, rz: side * 0.16, color: "#f5b700" },
+    { x: 25, y: 31, z: -6, rx: 0.12, ry: side * -0.06, rz: side * 0.05, color: "#e6a800" },
+    { x: 14, y: 19, z: -2, rx: 0.1, ry: side * -0.04, rz: side * -0.05, color: "#e6a800" },
+  ];
+
+  const coverts = [
+    { x: 52, y: 45, z: -12, rx: 0.15, ry: side * -0.16, rz: side * 0.36, color: "#fff9db" },
+    { x: 41, y: 41, z: -8, rx: 0.14, ry: side * -0.12, rz: side * 0.22, color: "#fce000" },
+    { x: 30, y: 35, z: -5, rx: 0.12, ry: side * -0.08, rz: side * 0.1, color: "#fce000" },
+    { x: 20, y: 26, z: -2, rx: 0.1, ry: side * -0.05, rz: side * 0.0, color: "#f5b700" },
+    { x: 10, y: 15, z: 0, rx: 0.08, ry: side * -0.02, rz: side * -0.08, color: "#f5b700" },
   ];
 
   return (
     <group
       ref={wingRef}
-      position={[side * 16, 124, 10]}
-      rotation={[0.18, side * -0.28, side * 0.16]}
+      position={[side * 14, 126, 8]}
+      rotation={[0.08, side * -0.14, side * 0.08]}
     >
-      {/* Shoulder wing bone / crest */}
-      <mesh position={[side * 18, 8, -2]} rotation={[0, 0, side * 0.35]} castShadow>
-        <coneGeometry args={[10, 44, 5]} />
+      {/* Arched wing spine */}
+      <mesh geometry={archGeo} castShadow>
         <meshStandardMaterial
           color="#fce000"
           emissive="#fce000"
-          emissiveIntensity={0.1}
-          metalness={0.2}
-          roughness={0.35}
+          emissiveIntensity={0.14}
+          metalness={0.22}
+          roughness={0.34}
           flatShading
         />
       </mesh>
 
       {/* Primary outer feathers */}
-      {primaryFeathers.map((f, idx) => (
+      {primaries.map((f, idx) => (
         <mesh
           key={`p-${idx}`}
+          geometry={primaryGeos[idx]}
           position={[side * f.x, f.y, f.z]}
-          rotation={[0, side * f.ry, side * (f.rz - Math.PI / 2)]}
+          rotation={[f.rx, f.ry, f.rz]}
           castShadow
         >
-          <coneGeometry args={[f.width * 0.55, f.len, 4]} />
           <meshStandardMaterial
             color={f.color}
             emissive="#fce000"
-            emissiveIntensity={0.12}
-            metalness={0.22}
-            roughness={0.32}
+            emissiveIntensity={0.14}
+            metalness={0.18}
+            roughness={0.36}
             flatShading
           />
         </mesh>
       ))}
 
-      {/* Secondary inner covert feathers */}
-      {covertFeathers.map((f, idx) => (
+      {/* Secondary middle feathers */}
+      {secondaries.map((f, idx) => (
         <mesh
-          key={`c-${idx}`}
-          position={[side * f.x, f.y, f.z + 4]}
-          rotation={[0, 0, side * (f.rz - Math.PI / 2)]}
+          key={`s-${idx}`}
+          geometry={secondaryGeos[idx]}
+          position={[side * f.x, f.y, f.z]}
+          rotation={[f.rx, f.ry, f.rz]}
           castShadow
         >
-          <coneGeometry args={[f.width * 0.55, f.len, 4]} />
           <meshStandardMaterial
             color={f.color}
             emissive="#f5b700"
-            emissiveIntensity={0.08}
+            emissiveIntensity={0.1}
+            metalness={0.2}
+            roughness={0.38}
+            flatShading
+          />
+        </mesh>
+      ))}
+
+      {/* Inner covert feathers */}
+      {coverts.map((f, idx) => (
+        <mesh
+          key={`c-${idx}`}
+          geometry={covertGeos[idx]}
+          position={[side * f.x, f.y, f.z]}
+          rotation={[f.rx, f.ry, f.rz]}
+          castShadow
+        >
+          <meshStandardMaterial
+            color={f.color}
+            emissive="#fce000"
+            emissiveIntensity={0.1}
             metalness={0.2}
             roughness={0.38}
             flatShading
@@ -223,10 +306,10 @@ function GallopingHorse({
           color: hasVertexColors ? "#ffffff" : "#fce000",
           vertexColors: hasVertexColors,
           emissive: new THREE.Color("#fce000"),
-          emissiveIntensity: 0.07,
-          metalness: 0.22,
-          roughness: 0.36,
-          envMapIntensity: 1.2,
+          emissiveIntensity: 0.14,
+          metalness: 0.18,
+          roughness: 0.34,
+          envMapIntensity: 1.25,
           flatShading: true,
         });
         child.material = mat;
