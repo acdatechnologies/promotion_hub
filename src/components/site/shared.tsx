@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Link, type LinkProps } from "@tanstack/react-router";
 
 import { cn } from "@/lib/utils";
@@ -62,20 +62,68 @@ export function PageHeader({
   eyebrow,
   children,
   sub,
+  image,
+  imageAlt = "",
 }: {
   eyebrow: string;
   children: ReactNode;
   sub?: string;
+  image?: string;
+  imageAlt?: string;
 }) {
   return (
-    <section className="relative isolate overflow-hidden border-b border-border/60 px-5 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12 lg:pt-20 lg:pb-16">
-      <div className="glow pulse-glow -top-24 right-[-10%] -z-10 size-[32rem] opacity-55" aria-hidden="true" />
-      <div className="mx-auto max-w-7xl">
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-5 max-w-4xl text-3xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl">
-          {children}
-        </h1>
-        {sub ? <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{sub}</p> : null}
+    <section className="relative isolate overflow-hidden border-b border-border/60 px-4 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12 lg:pt-20 lg:pb-16">
+      <div className="glow pulse-glow -top-24 right-[-10%] -z-10 size-[28rem] opacity-55 sm:size-[34rem]" aria-hidden="true" />
+      <div
+        className="spin-slow absolute top-10 right-[6%] -z-10 hidden size-[22rem] rounded-full border border-dashed border-amber/30 lg:block"
+        aria-hidden="true"
+      >
+        <span className="absolute -top-1.5 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-primary shadow-icon" />
+      </div>
+
+      <div
+        className={cn(
+          "mx-auto max-w-7xl",
+          image && "grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-10",
+        )}
+      >
+        <div className="relative">
+          <Sparkle className="sparkle-twinkle absolute -top-4 right-4 size-5 sm:right-auto sm:left-[58%]" />
+          <div className="hero-enter" style={{ "--delay": "0ms" } as CSSProperties}>
+            <Eyebrow>{eyebrow}</Eyebrow>
+          </div>
+          <h1
+            className="hero-enter mt-5 max-w-4xl text-3xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl"
+            style={{ "--delay": "90ms" } as CSSProperties}
+          >
+            {children}
+          </h1>
+          {sub ? (
+            <p
+              className="hero-enter mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg"
+              style={{ "--delay": "180ms" } as CSSProperties}
+            >
+              {sub}
+            </p>
+          ) : null}
+        </div>
+
+        {image ? (
+          <div
+            className="hero-enter relative mx-auto w-40 sm:w-52 lg:w-64"
+            style={{ "--delay": "160ms" } as CSSProperties}
+          >
+            <Sparkle className="sparkle-twinkle absolute -top-2 -right-2 z-10 size-5 text-amber" />
+            <img
+              src={image}
+              alt={imageAlt}
+              width={512}
+              height={512}
+              fetchPriority="high"
+              className="float-slow aspect-square w-full mix-blend-multiply"
+            />
+          </div>
+        ) : null}
       </div>
     </section>
   );

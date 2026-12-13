@@ -28,6 +28,8 @@ function PackagesPage() {
       <PageHeader
         eyebrow="Growth Packages"
         sub="Transparent monthly plans from 8 to 24 videos per month. Every plan includes production, scripting, editing, publishing and reporting."
+        image="/images/promo-3d-play.jpg"
+        imageAlt="3D golden play button representing monthly video growth"
       >
         Plans Built to <span className="serif-accent">Scale With You</span>
       </PageHeader>

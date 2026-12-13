@@ -1,25 +1,41 @@
+import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check, Star } from "lucide-react";
 
 import { formatRupees, includedInEvery, packages } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
+import { SplitWords, useSectionMotion } from "./MotionPrimitives";
 import { SectionHeading, pillClass } from "./shared";
 
 export function Packages({ onChoose }: { onChoose?: (name: string) => void }) {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useSectionMotion(sectionRef, {
+    stagger: 0.08,
+    cardFrom: {
+      y: 42,
+      scale: 0.95,
+    },
+  });
+
   return (
-    <section id="packages" className="relative scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
+    <section ref={sectionRef} id="packages" className="relative scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
       <div className="mx-auto max-w-[88rem]">
         <SectionHeading
           eyebrow="Growth Packages"
           sub="Find the right plan to take your business forward."
         >
-          Choose Your <span className="serif-accent">Growth Package</span>
+          <SplitWords text="Choose Your" />{" "}
+          <span className="serif-accent">
+            <SplitWords text="Growth Package" />
+          </span>
         </SectionHeading>
 
         <ul className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           {packages.map((pkg) => (
             <li
               key={pkg.name}
+              data-stagger-card=""
               data-testid={`package-${pkg.name.toLowerCase()}`}
               className={cn(
                 "reveal group relative flex flex-col rounded-[2rem] border p-7 transition-all duration-500 ease-out hover:-translate-y-2.5 hover:scale-[1.015] hover:border-gold hover:shadow-lift",

@@ -28,6 +28,8 @@ function ServicesPage() {
       <PageHeader
         eyebrow="Our Services"
         sub="From monthly content calendars and script writing to on-site shoots, crisp edits and scheduled publishing—we handle every step."
+        image="/images/promo-3d-camera.jpg"
+        imageAlt="3D golden studio cinema camera representing video production"
       >
         Everything Your Brand Needs to <span className="serif-accent">Show Up</span>
       </PageHeader>

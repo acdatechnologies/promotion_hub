@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import {
   BarChart3,
   CalendarCheck,
@@ -9,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { SplitWords, useSectionMotion } from "./MotionPrimitives";
 import { SectionHeading } from "./shared";
 
 const services: { title: string; text: string; icon: LucideIcon }[] = [
@@ -50,17 +52,31 @@ const services: { title: string; text: string; icon: LucideIcon }[] = [
 ];
 
 export function Services() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useSectionMotion(sectionRef, {
+    stagger: 0.08,
+    cardFrom: {
+      y: 38,
+      scale: 0.96,
+    },
+  });
+
   return (
-    <section id="services" className="relative scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
+    <section ref={sectionRef} id="services" className="relative scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
       <div className="mx-auto max-w-7xl">
         <SectionHeading eyebrow="Our Services">
-          What We <span className="serif-accent">Do</span>
+          <SplitWords text="What We" />{" "}
+          <span className="serif-accent">
+            <SplitWords text="Do" />
+          </span>
         </SectionHeading>
 
         <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {services.map(({ title, text, icon: Icon }, i) => (
             <li
               key={title}
+              data-stagger-card=""
               className={`reveal group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-7 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-gold hover:shadow-lift ${
                 i === services.length - 1
                   ? "sm:col-span-2 sm:mx-auto sm:w-full sm:max-w-[calc(50%-0.625rem)] lg:col-span-1 lg:col-start-2 lg:max-w-none"

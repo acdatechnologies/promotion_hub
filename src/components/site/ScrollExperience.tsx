@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowDown, ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Sparkles } from "lucide-react";
 
 import { processSteps } from "@/lib/site-data";
 import { PillRouterLink } from "./shared";
@@ -394,10 +394,6 @@ export function ScrollExperience() {
                 style={{ transform: "scaleX(0.03)" }}
               />
             </div>
-            <span className="hidden items-center gap-1.5 text-xs font-medium text-background/60 md:inline-flex">
-              <ArrowDown className="size-3.5 text-primary" aria-hidden="true" />
-              Scroll to transform
-            </span>
           </div>
 
           <PillRouterLink

@@ -1,27 +1,132 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { ArrowRight, ArrowUpRight, Play, Sparkles, TrendingUp } from "lucide-react";
 
+import { ensureGsap, gsap, prefersReducedMotion } from "@/lib/gsap-motion";
 import { Eyebrow, PillRouterLink, Sparkle } from "./shared";
 
 export function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
+  const showcaseRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!ensureGsap() || prefersReducedMotion() || !heroRef.current) return;
+
+    const ctx = gsap.context(() => {
+      // Scrubbed scroll parallax for background glows, orbital rings, and 3D showcase
+      gsap.to("[data-hero-parallax='slow']", {
+        yPercent: 24,
+        ease: "none",
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+
+      gsap.to("[data-hero-parallax='fast']", {
+        yPercent: -18,
+        ease: "none",
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+
+      gsap.to("[data-hero-ring]", {
+        scale: 1.08,
+        y: -45,
+        ease: "none",
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+
+      if (showcaseRef.current) {
+        gsap.to(showcaseRef.current, {
+          y: -36,
+          scale: 0.96,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      }
+    }, heroRef);
+
+    // Subtle 3D perspective tilt on desktop hover over the showcase
+    const showcase = showcaseRef.current;
+    const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    let cleanupTilt: (() => void) | undefined;
+
+    if (showcase && isFinePointer) {
+      const rx = gsap.quickTo(showcase, "rotationX", { duration: 0.45, ease: "power2.out" });
+      const ry = gsap.quickTo(showcase, "rotationY", { duration: 0.45, ease: "power2.out" });
+      gsap.set(showcase, { transformPerspective: 1100 });
+
+      const onMove = (e: PointerEvent) => {
+        const rect = showcase.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        rx(-ny * 7);
+        ry(nx * 9);
+      };
+
+      const onLeave = () => {
+        rx(0);
+        ry(0);
+      };
+
+      showcase.addEventListener("pointermove", onMove, { passive: true });
+      showcase.addEventListener("pointerleave", onLeave);
+      cleanupTilt = () => {
+        showcase.removeEventListener("pointermove", onMove);
+        showcase.removeEventListener("pointerleave", onLeave);
+      };
+    }
+
+    return () => {
+      cleanupTilt?.();
+      ctx.revert();
+    };
+  }, []);
+
   return (
-    <section id="home" className="relative isolate overflow-hidden">
-      <div className="glow pulse-glow -top-24 right-[-10%] -z-10 size-[42rem] opacity-70" aria-hidden="true" />
-      <div className="glow pulse-glow bottom-[-30%] left-[-15%] -z-10 size-[30rem] opacity-40" aria-hidden="true" />
+    <section ref={heroRef} id="home" className="relative isolate overflow-hidden">
       <div
+        data-hero-parallax="slow"
+        className="glow pulse-glow -top-24 right-[-10%] -z-10 size-[42rem] opacity-70"
+        aria-hidden="true"
+      />
+      <div
+        data-hero-parallax="fast"
+        className="glow pulse-glow bottom-[-30%] left-[-15%] -z-10 size-[30rem] opacity-40"
+        aria-hidden="true"
+      />
+      <div
+        data-hero-ring=""
         className="spin-slow absolute top-24 right-[8%] -z-10 hidden size-[34rem] rounded-full border border-amber/30 lg:block"
         aria-hidden="true"
       >
         <span className="absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rounded-full bg-primary shadow-icon" />
       </div>
       <div
+        data-hero-ring=""
         className="spin-reverse-slow absolute top-40 right-[14%] -z-10 hidden size-[22rem] rounded-full border border-dashed border-amber/35 lg:block"
         aria-hidden="true"
       >
         <span className="absolute -bottom-1.5 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-amber" />
       </div>
 
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-14 pb-20 sm:px-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:pt-24 lg:pb-32">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-14 pb-20 sm:px-8 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:pt-20 lg:pb-24">
         <div className="relative">
           <Sparkle className="sparkle-twinkle absolute -top-8 left-[62%] size-6" />
           <div className="hero-enter" style={{ "--delay": "0ms" } as CSSProperties}>
@@ -76,7 +181,8 @@ export function Hero() {
 
         {/* Layered 3D Brand Showcase */}
         <div
-          className="hero-enter relative mx-auto min-h-[340px] w-full max-w-[29rem] sm:aspect-square lg:max-w-none"
+          ref={showcaseRef}
+          className="hero-enter relative mx-auto min-h-[340px] w-full max-w-[29rem] will-change-transform sm:aspect-square lg:max-w-none"
           style={{ "--delay": "160ms" } as CSSProperties}
         >
           <Sparkle className="sparkle-twinkle absolute top-3 left-4 z-20 size-6" />

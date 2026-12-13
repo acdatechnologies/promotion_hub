@@ -37,6 +37,8 @@ function ContactPage() {
       <PageHeader
         eyebrow="Get In Touch"
         sub="Tell us about your business and goals. Our team in Anna Nagar, Palani will reply with a tailored content plan."
+        image="/images/promo-3d-heart.jpg"
+        imageAlt="3D golden social engagement heart representing customer enquiries"
       >
         Let's Grow <span className="serif-accent">Your Business</span>
       </PageHeader>

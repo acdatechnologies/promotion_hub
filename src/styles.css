@@ -171,7 +171,7 @@
     border-color: var(--color-border);
   }
 
-  html {
+  html:not(.lenis) {
     scroll-behavior: smooth;
   }
 
@@ -297,8 +297,8 @@
 }
 
 @keyframes reveal-up {
-  from { opacity: 0; transform: translateY(32px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { transform: translateY(18px) scale(0.985); }
+  to { transform: translateY(0) scale(1); }
 }
 
 /* Tactile light sheen sweep on primary/ink buttons */
@@ -404,12 +404,17 @@
   .group:hover .why-float {
     animation-play-state: paused;
   }
+}
 
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 18%;
-    }
-  }
+/* Interactive studio cursor ring states */
+.studio-cursor-ring {
+  width: 28px;
+  height: 28px;
+}
+
+.studio-cursor-ring[data-active="true"] {
+  width: 46px;
+  height: 46px;
+  border-color: var(--amber);
+  background-color: color-mix(in oklab, var(--primary) 22%, transparent);
 }

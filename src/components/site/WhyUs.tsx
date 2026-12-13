@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import { Lightbulb, Repeat, TrendingUp, Video, type LucideIcon } from "lucide-react";
 
+import { SplitWords, useSectionMotion } from "./MotionPrimitives";
 import { SectionHeading } from "./shared";
 
 const highlights: { title: string; icon: LucideIcon }[] = [
@@ -10,17 +12,31 @@ const highlights: { title: string; icon: LucideIcon }[] = [
 ];
 
 export function WhyUs() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useSectionMotion(sectionRef, {
+    stagger: 0.1,
+    cardFrom: {
+      y: 28,
+      scale: 0.97,
+    },
+  });
+
   return (
-    <section id="why" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
+    <section ref={sectionRef} id="why" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
       <div className="mx-auto max-w-7xl">
         <SectionHeading eyebrow="Why Choose Promotion Hub">
-          More Than Just <span className="serif-accent">Social Media Management.</span>
+          <SplitWords text="More Than Just" />{" "}
+          <span className="serif-accent">
+            <SplitWords text="Social Media Management." />
+          </span>
         </SectionHeading>
 
         <ul className="mt-14 grid overflow-hidden rounded-[2rem] border border-border bg-card shadow-soft sm:grid-cols-2 lg:grid-cols-4">
           {highlights.map(({ title, icon: Icon }, i) => (
             <li
               key={title}
+              data-stagger-card=""
               className={`reveal group relative overflow-hidden bg-card p-8 transition-colors duration-300 hover:bg-sun-soft/50 lg:border-b-0 ${
                 i < 3 ? "border-b border-border" : ""
               } ${i < 2 ? "sm:border-b" : "sm:border-b-0"} ${

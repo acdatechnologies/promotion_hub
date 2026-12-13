@@ -1,14 +1,40 @@
+import { useEffect, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { Mail, MapPin, Phone } from "lucide-react";
 
+import { ensureGsap, gsap, prefersReducedMotion } from "@/lib/gsap-motion";
 import { contact, navLinks } from "@/lib/site-data";
 import { BrandMark } from "./shared";
 
 export function Footer() {
+  const footerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!ensureGsap() || prefersReducedMotion() || !footerRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from("[data-footer-col]", {
+        y: 22,
+        duration: 0.6,
+        stagger: 0.09,
+        ease: "power3.out",
+        immediateRender: false,
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: "top 92%",
+          once: true,
+        },
+      });
+    }, footerRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <footer className="border-t border-border bg-card/40 px-5 py-14 sm:px-8">
+    <footer ref={footerRef} className="border-t border-border bg-card/40 px-5 py-14 sm:px-8">
       <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1.2fr_0.8fr_1fr]">
-        <div>
+        <div data-footer-col="">
           <Link to="/" className="inline-flex items-center gap-3">
             <BrandMark className="size-10" />
             <span className="text-lg font-extrabold tracking-tight">
@@ -21,7 +47,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div>
+        <div data-footer-col="">
           <h3 className="text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">Pages</h3>
           <nav aria-label="Footer" className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
             {navLinks.map((link) => (
@@ -36,7 +62,7 @@ export function Footer() {
           </nav>
         </div>
 
-        <div>
+        <div data-footer-col="">
           <h3 className="text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">Reach Us</h3>
           <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
             <li className="flex items-start gap-2.5">
@@ -68,7 +94,6 @@ export function Footer() {
 
       <div className="mx-auto mt-10 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row">
         <p>© {new Date().getFullYear()} {contact.brand} · VNDMedia Group</p>
-        <p>{contact.website}</p>
       </div>
     </footer>
   );

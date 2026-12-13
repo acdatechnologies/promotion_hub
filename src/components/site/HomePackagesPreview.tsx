@@ -1,16 +1,53 @@
+import { useEffect, useRef } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
 
+import { ensureGsap, gsap, prefersReducedMotion } from "@/lib/gsap-motion";
 import { formatRupees, packages } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
+import { SplitWords, useSectionMotion } from "./MotionPrimitives";
 import { PillRouterLink, SectionHeading } from "./shared";
 
 const previewNames = new Set(["Bronze", "Gold", "Platinum"]);
 
 export function HomePackagesPreview() {
   const featuredPlans = packages.filter((pkg) => previewNames.has(pkg.name));
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useSectionMotion(sectionRef, {
+    stagger: 0.12,
+    cardFrom: {
+      y: 48,
+      scale: 0.94,
+    },
+  });
+
+  useEffect(() => {
+    if (!ensureGsap() || prefersReducedMotion() || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px)", () => {
+        gsap.to("[data-pkg-popular]", {
+          y: -18,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section className="px-4 py-12 sm:px-8 sm:py-20 lg:py-24">
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden bg-gradient-to-b from-transparent via-sun-soft/30 to-transparent px-4 py-12 sm:px-8 sm:py-20 lg:py-24"
+    >
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <SectionHeading
@@ -18,7 +55,10 @@ export function HomePackagesPreview() {
             align="left"
             sub="Transparent monthly retainers from 8 to 24 videos—with scripting, shooting, editing, and publishing included."
           >
-            Simple Plans, <span className="serif-accent">Zero Hidden Fees</span>
+            <SplitWords text="Simple Plans," />{" "}
+            <span className="serif-accent">
+              <SplitWords text="Zero Hidden Fees" />
+            </span>
           </SectionHeading>
           <PillRouterLink
             to="/packages"
@@ -35,6 +75,8 @@ export function HomePackagesPreview() {
             return (
               <li
                 key={pkg.name}
+                data-stagger-card=""
+                data-pkg-popular={isPopular ? "" : undefined}
                 className={cn(
                   "reveal flex flex-col justify-between rounded-[2rem] border p-8 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift",
                   isPopular

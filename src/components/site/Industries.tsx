@@ -61,7 +61,7 @@ export function Industries() {
       : industries.filter((item) => item.category === activeCategory);
 
   return (
-    <section id="industries" className="relative scroll-mt-20 overflow-hidden px-5 py-20 sm:px-8 lg:py-28">
+    <section id="industries" className="relative scroll-mt-20 overflow-hidden px-4 py-12 sm:px-8 sm:py-20 lg:py-28">
       <div className="glow pulse-glow top-1/3 left-1/2 -z-10 size-[44rem] -translate-x-1/2 opacity-35" aria-hidden="true" />
       <div className="mx-auto max-w-7xl">
         <SectionHeading
@@ -88,7 +88,7 @@ export function Industries() {
                   aria-selected={isActive}
                   onClick={() => setActiveCategory(cat)}
                   className={cn(
-                    "cursor-pointer rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-300 sm:px-5 sm:text-sm",
+                    "cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold tracking-wide transition-all duration-300 sm:px-5 sm:py-2 sm:text-sm",
                     isActive
                       ? "bg-ink text-background shadow-soft"
                       : "text-muted-foreground hover:bg-sun-soft/60 hover:text-foreground",
@@ -117,7 +117,10 @@ export function Industries() {
               />
 
               <div className="relative z-10 flex items-start justify-between gap-3">
-                <span className="industry-icon size-12 shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                <span
+                  className="why-float industry-icon size-12 shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6"
+                  style={{ "--delay": `${(idx % 6) * 180}ms` } as CSSProperties}
+                >
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <div className="flex items-center gap-1.5">

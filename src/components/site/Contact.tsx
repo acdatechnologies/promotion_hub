@@ -66,8 +66,8 @@ export function Contact({
   )}`;
 
   return (
-    <section id="contact" className="relative scroll-mt-20 overflow-hidden px-5 py-20 sm:px-8 lg:py-28">
-      <div className="glow top-0 -left-40 -z-10 size-[32rem] opacity-40" aria-hidden="true" />
+    <section id="contact" className="relative scroll-mt-20 overflow-hidden px-4 py-12 sm:px-8 sm:py-20 lg:py-28">
+      <div className="glow pulse-glow top-0 -left-40 -z-10 size-[32rem] opacity-40" aria-hidden="true" />
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
         <div className="reveal">
           <Eyebrow>Contact</Eyebrow>
