@@ -68,11 +68,11 @@ export function PageHeader({
   sub?: string;
 }) {
   return (
-    <section className="relative isolate overflow-hidden border-b border-border/60 px-5 pt-14 pb-12 sm:px-8 lg:pt-20 lg:pb-16">
+    <section className="relative isolate overflow-hidden border-b border-border/60 px-5 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12 lg:pt-20 lg:pb-16">
       <div className="glow pulse-glow -top-24 right-[-10%] -z-10 size-[32rem] opacity-55" aria-hidden="true" />
       <div className="mx-auto max-w-7xl">
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-5 max-w-4xl text-4xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl">
+        <h1 className="mt-5 max-w-4xl text-3xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl">
           {children}
         </h1>
         {sub ? <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{sub}</p> : null}
@@ -109,7 +109,7 @@ export function SectionHeading({
   return (
     <div className={cn("reveal max-w-3xl", align === "center" && "mx-auto text-center")}>
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="mt-4 text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+      <h2 className="mt-4 text-3xl leading-[1.08] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
         {children}
       </h2>
       {sub ? <p className="mt-5 text-lg text-muted-foreground">{sub}</p> : null}

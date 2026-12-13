@@ -552,7 +552,7 @@ function ScrollCameraRig({
 
   useFrame(() => {
     const p = THREE.MathUtils.clamp(progressRef.current, 0, 1);
-    const zOffset = isCompact ? 1.85 : 0;
+    const zOffset = isCompact ? 2.4 : 0;
 
     // Camera moves closer & slightly lower as the horse approaches
     const camX = Math.sin(p * Math.PI * 1.25) * (isCompact ? 0.45 : 1.15);
@@ -569,7 +569,7 @@ function ScrollCameraRig({
     camera.lookAt(currentLook);
 
     if (camera instanceof THREE.PerspectiveCamera) {
-      const targetFov = THREE.MathUtils.lerp(isCompact ? 58 : 52, isCompact ? 46 : 39, p);
+      const targetFov = THREE.MathUtils.lerp(isCompact ? 64 : 52, isCompact ? 52 : 39, p);
       if (Math.abs(camera.fov - targetFov) > 0.05) {
         camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.08);
         camera.updateProjectionMatrix();

@@ -34,7 +34,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <PillRouterLink to="/contact" className="px-5 py-2.5" onClick={() => setOpen(false)}>
+          <PillRouterLink to="/contact" className="hidden px-5 py-2.5 sm:inline-flex" onClick={() => setOpen(false)}>
             Let's Talk
           </PillRouterLink>
           <button
@@ -69,6 +69,11 @@ export function Navbar() {
               </Link>
             </li>
           ))}
+          <li className="pt-3 pb-1">
+            <PillRouterLink to="/contact" className="w-full py-3" onClick={() => setOpen(false)}>
+              Let's Talk
+            </PillRouterLink>
+          </li>
         </ul>
       </nav>
     </header>

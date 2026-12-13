@@ -28,7 +28,7 @@ export function Hero() {
             <Eyebrow>Your Neighborhood Social Media Partner</Eyebrow>
           </div>
           <h1
-            className="hero-enter mt-6 text-[2.9rem] leading-[0.98] font-extrabold tracking-tight sm:text-7xl xl:text-[5.5rem]"
+            className="hero-enter mt-6 text-[2.35rem] leading-[1.02] font-extrabold tracking-tight sm:text-7xl xl:text-[5.5rem]"
             style={{ "--delay": "90ms" } as CSSProperties}
           >
             Make Your <span className="serif-accent">Brand</span>
@@ -86,7 +86,7 @@ export function Hero() {
           />
 
           {/* Central Dark Glass Studio Card */}
-          <div className="absolute inset-x-10 top-14 bottom-12 z-10 flex flex-col justify-between rounded-[2.25rem] border border-ink/10 bg-ink p-6 text-background shadow-lift sm:inset-x-14 sm:p-7">
+          <div className="absolute inset-x-4 top-10 bottom-10 z-10 flex flex-col justify-between rounded-[1.75rem] border border-ink/10 bg-ink p-5 text-background shadow-lift sm:inset-x-14 sm:top-14 sm:bottom-12 sm:rounded-[2.25rem] sm:p-7">
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2 rounded-full bg-background/10 px-3 py-1 text-xs font-semibold tracking-wide text-primary">
                 <span className="size-2 animate-pulse rounded-full bg-primary" />
@@ -141,7 +141,7 @@ export function Hero() {
             height={500}
             fetchPriority="high"
             style={{ "--tilt": "-10deg" } as CSSProperties}
-            className="float-slow pointer-events-none absolute -top-4 -left-4 z-20 aspect-square w-36 mix-blend-multiply sm:-top-6 sm:-left-6 sm:w-44 lg:w-48"
+            className="float-slow pointer-events-none absolute -top-2 -left-2 z-20 aspect-square w-24 mix-blend-multiply sm:-top-6 sm:-left-6 sm:w-44 lg:w-48"
           />
 
           {/* Floating 3D Play Button (top-right) */}
@@ -152,7 +152,7 @@ export function Hero() {
             height={500}
             fetchPriority="high"
             style={{ "--tilt": "10deg" } as CSSProperties}
-            className="float-delayed pointer-events-none absolute top-2 -right-4 z-20 aspect-square w-32 mix-blend-multiply sm:top-0 sm:-right-6 sm:w-40"
+            className="float-delayed pointer-events-none absolute top-2 -right-2 z-20 aspect-square w-20 mix-blend-multiply sm:top-0 sm:-right-6 sm:w-40"
           />
 
           {/* Floating 3D Heart Bubble (bottom-left) */}
@@ -163,7 +163,7 @@ export function Hero() {
             height={500}
             fetchPriority="high"
             style={{ "--tilt": "-6deg" } as CSSProperties}
-            className="float-delayed pointer-events-none absolute -bottom-4 -left-2 z-20 aspect-square w-32 mix-blend-multiply sm:-bottom-6 sm:left-0 sm:w-40"
+            className="float-delayed pointer-events-none absolute -bottom-2 -left-1 z-20 aspect-square w-20 mix-blend-multiply sm:-bottom-6 sm:left-0 sm:w-40"
           />
 
           {/* Floating Mini Reel Pill (bottom-right) */}
