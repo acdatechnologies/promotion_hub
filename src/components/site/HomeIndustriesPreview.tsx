@@ -26,9 +26,9 @@ export function HomeIndustriesPreview() {
       mm.add("(min-width: 1024px)", () => {
         gsap.fromTo(
           "[data-industry-row='top']",
-          { x: -16 },
+          { x: -24 },
           {
-            x: 16,
+            x: 24,
             ease: "none",
             scrollTrigger: {
               trigger: sectionRef.current,
@@ -40,9 +40,9 @@ export function HomeIndustriesPreview() {
         );
         gsap.fromTo(
           "[data-industry-row='bottom']",
-          { x: 16 },
+          { x: 24 },
           {
-            x: -16,
+            x: -24,
             ease: "none",
             scrollTrigger: {
               trigger: sectionRef.current,
@@ -52,6 +52,17 @@ export function HomeIndustriesPreview() {
             },
           },
         );
+        gsap.to("[data-industries-art]", {
+          y: -30,
+          rotation: 10,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
       });
     }, sectionRef);
 
@@ -65,12 +76,13 @@ export function HomeIndustriesPreview() {
     <section ref={sectionRef} className="relative isolate overflow-hidden px-4 py-12 sm:px-8 sm:py-20 lg:py-24">
       <div className="glow -top-20 right-[-12%] -z-10 size-[26rem] opacity-30" aria-hidden="true" />
       <img
+        data-industries-art=""
         src="/images/promo-3d-megaphone.jpg"
         alt=""
         width={500}
         height={500}
         loading="lazy"
-        className="float-slow pointer-events-none absolute top-4 left-4 -z-10 hidden aspect-square w-36 opacity-25 mix-blend-multiply lg:block"
+        className="float-slow pointer-events-none absolute top-4 left-4 -z-10 hidden aspect-square w-40 opacity-40 mix-blend-multiply lg:block"
       />
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">

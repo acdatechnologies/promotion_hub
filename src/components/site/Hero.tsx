@@ -49,8 +49,8 @@ export function Hero() {
 
       if (showcaseRef.current) {
         gsap.to(showcaseRef.current, {
-          y: -36,
-          scale: 0.96,
+          y: -48,
+          scale: 0.94,
           ease: "none",
           scrollTrigger: {
             trigger: heroRef.current,
@@ -60,6 +60,17 @@ export function Hero() {
           },
         });
       }
+
+      gsap.to("[data-hero-copy]", {
+        y: -28,
+        ease: "none",
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
     }, heroRef);
 
     // Subtle 3D perspective tilt on desktop hover over the showcase
@@ -127,7 +138,7 @@ export function Hero() {
       </div>
 
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-14 pb-20 sm:px-8 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:pt-20 lg:pb-24">
-        <div className="relative">
+        <div data-hero-copy="" className="relative will-change-transform">
           <Sparkle className="sparkle-twinkle absolute -top-8 left-[62%] size-6" />
           <div className="hero-enter" style={{ "--delay": "0ms" } as CSSProperties}>
             <Eyebrow>Your Neighborhood Social Media Partner</Eyebrow>

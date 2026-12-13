@@ -24,7 +24,18 @@ export function HomeTestimonials() {
       const mm = gsap.matchMedia();
       mm.add("(min-width: 1024px)", () => {
         gsap.to("[data-testimonial-center]", {
-          y: -16,
+          y: -22,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+        gsap.to("[data-testimonials-art]", {
+          y: -28,
+          rotation: -12,
           ease: "none",
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -43,12 +54,13 @@ export function HomeTestimonials() {
     <section ref={sectionRef} className="relative isolate overflow-hidden px-4 py-12 sm:px-8 sm:py-20 lg:py-24">
       <div className="glow -bottom-24 left-[-10%] -z-10 size-[28rem] opacity-30" aria-hidden="true" />
       <img
+        data-testimonials-art=""
         src="/images/promo-3d-heart.jpg"
         alt=""
         width={500}
         height={500}
         loading="lazy"
-        className="float-delayed pointer-events-none absolute top-6 right-6 -z-10 hidden aspect-square w-36 opacity-25 mix-blend-multiply lg:block"
+        className="float-delayed pointer-events-none absolute top-6 right-6 -z-10 hidden aspect-square w-40 opacity-40 mix-blend-multiply lg:block"
       />
       <div className="mx-auto max-w-7xl">
         <SectionHeading

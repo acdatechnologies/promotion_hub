@@ -17,8 +17,9 @@ export function WhyUs() {
   useSectionMotion(sectionRef, {
     stagger: 0.1,
     cardFrom: {
-      y: 28,
-      scale: 0.97,
+      clipPath: "inset(24% 0% 0% 0%)",
+      y: 34,
+      scale: 0.96,
     },
   });
 
