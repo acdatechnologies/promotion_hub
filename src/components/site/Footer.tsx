@@ -32,7 +32,7 @@ export function Footer() {
   }, []);
 
   return (
-    <footer ref={footerRef} className="border-t border-border bg-card/40 px-5 py-14 sm:px-8">
+    <footer ref={footerRef} className="border-t border-border bg-background/88 px-5 py-14 backdrop-blur-md sm:px-8">
       <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1.2fr_0.8fr_1fr]">
         <div data-footer-col="">
           <Link to="/" className="inline-flex items-center gap-3">
