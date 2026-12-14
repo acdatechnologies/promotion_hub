@@ -155,7 +155,12 @@ export function SectionHeading({
   align?: "center" | "left";
 }) {
   return (
-    <div className={cn("reveal max-w-3xl", align === "center" && "mx-auto text-center")}>
+    <div
+      className={cn(
+        "reveal bg-scrim max-w-3xl rounded-3xl px-5 py-5 sm:px-8 sm:py-6",
+        align === "center" && "mx-auto text-center",
+      )}
+    >
       <Eyebrow>{eyebrow}</Eyebrow>
       <h2 className="mt-4 text-3xl leading-[1.08] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
         {children}

@@ -85,7 +85,7 @@
   --radius: 1rem;
   --background: oklch(0.982 0.007 97.4);
   --foreground: oklch(0.178 0 89.9);
-  --card: oklch(0.993 0.011 95.2 / 0.72);
+  --card: oklch(0.993 0.011 95.2 / 0.84);
   --card-foreground: oklch(0.178 0 89.9);
   --popover: oklch(0.993 0.011 95.2);
   --popover-foreground: oklch(0.178 0 89.9);
@@ -302,6 +302,12 @@
 }
 
 .bg-card {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.bg-scrim {
+  background-color: oklch(0.982 0.007 97.4 / 0.78);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }

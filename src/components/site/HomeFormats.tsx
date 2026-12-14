@@ -77,7 +77,7 @@ export function HomeFormats() {
 
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-3xl">
+          <div className="bg-scrim max-w-3xl rounded-3xl px-5 py-5 sm:px-8 sm:py-6">
             <Eyebrow>Content Formats</Eyebrow>
             <h2 className="mt-4 text-3xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
               <SplitWords text="What We" />{" "}
