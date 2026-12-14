@@ -80,7 +80,7 @@ export function HomePackagesPreview() {
                 className={cn(
                   "reveal flex flex-col justify-between rounded-[2rem] border p-8 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift",
                   isPopular
-                    ? "border-ink bg-ink text-background"
+                    ? "border-ink/80 bg-ink/88 text-background backdrop-blur-md"
                     : "border-border bg-card text-foreground",
                 )}
               >

@@ -61,7 +61,7 @@ export function GlobalMeetingBackground() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      <div className="h-full w-full opacity-55 sm:opacity-65">
+      <div className="h-full w-full opacity-90 sm:opacity-95">
         <Suspense fallback={null}>
           <LazyMeeting3DScene
             progressRef={progressRef}
@@ -71,8 +71,6 @@ export function GlobalMeetingBackground() {
           />
         </Suspense>
       </div>
-      {/* Soft warm ivory veil so foreground typography stays crisp and readable */}
-      <div className="absolute inset-0 bg-background/40" />
     </div>
   );
 }

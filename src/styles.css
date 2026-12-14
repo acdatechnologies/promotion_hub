@@ -85,7 +85,7 @@
   --radius: 1rem;
   --background: oklch(0.982 0.007 97.4);
   --foreground: oklch(0.178 0 89.9);
-  --card: oklch(0.993 0.011 95.2);
+  --card: oklch(0.993 0.011 95.2 / 0.72);
   --card-foreground: oklch(0.178 0 89.9);
   --popover: oklch(0.993 0.011 95.2);
   --popover-foreground: oklch(0.178 0 89.9);
@@ -299,6 +299,11 @@
 @keyframes reveal-up {
   from { transform: translateY(18px) scale(0.985); }
   to { transform: translateY(0) scale(1); }
+}
+
+.bg-card {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 /* Tactile light sheen sweep on primary/ink buttons */
