@@ -23,22 +23,6 @@ export function HomeFormats() {
     if (!ensureGsap() || prefersReducedMotion() || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Oversized kinetic typography marquee driven by vertical scroll
-      gsap.fromTo(
-        "[data-formats-marquee]",
-        { xPercent: 4 },
-        {
-          xPercent: -24,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
-          },
-        },
-      );
-
       const mm = gsap.matchMedia();
       mm.add("(min-width: 1024px)", () => {
         gsap.to("[data-format-col='mid']", {
@@ -64,16 +48,6 @@ export function HomeFormats() {
     >
       <div className="glow -top-28 right-[-8%] -z-10 size-[34rem] opacity-30" aria-hidden="true" />
       <div className="glow -bottom-28 left-[-10%] -z-10 size-[28rem] opacity-20" aria-hidden="true" />
-
-      {/* Scrubbed Kinetic Background Marquee */}
-      <div className="pointer-events-none mb-10 overflow-hidden select-none sm:mb-14" aria-hidden="true">
-        <p
-          data-formats-marquee=""
-          className="whitespace-nowrap text-5xl font-extrabold tracking-tighter text-ink/[0.06] uppercase will-change-transform sm:text-7xl lg:text-8xl"
-        >
-          Plan · Shoot · Edit · Publish · Measure · Repeat · Plan · Shoot · Edit · Publish ·
-        </p>
-      </div>
 
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
