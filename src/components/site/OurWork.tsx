@@ -66,15 +66,25 @@ function ReelVideoCard({
     }
   }
 
+  const isLandscape = reel.orientation === "landscape";
+
   return (
     <li
       data-stagger-card=""
       onMouseEnter={() => playVideo(true)}
       onMouseLeave={pauseVideo}
-      className="reveal group relative mx-auto flex w-full max-w-[360px] flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-ink text-white shadow-lift transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/70 sm:max-w-none"
+      className={`reveal group relative mx-auto flex w-full flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-ink text-white shadow-lift transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/70 ${
+        isLandscape
+          ? "sm:col-span-2 lg:col-span-3"
+          : "max-w-[360px] sm:max-w-none"
+      }`}
     >
-      {/* 9:16 Native Video Viewport */}
-      <div className="relative aspect-[9/16] w-full overflow-hidden bg-black">
+      {/* Native Video Viewport (9:16 Portrait or 16:9 Landscape) */}
+      <div
+        className={`relative w-full overflow-hidden bg-black ${
+          isLandscape ? "aspect-video" : "aspect-[9/16]"
+        }`}
+      >
         <video
           ref={videoRef}
           src={reel.videoSrc}

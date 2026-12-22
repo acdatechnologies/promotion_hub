@@ -354,18 +354,6 @@ export const workReels = [
     orientation: "portrait" as const,
   },
   {
-    id: "DdgskvrxVeO",
-    handle: "@promotionhub.inc",
-    title: "DOCTOR HEALTH EXPLAINER",
-    description: "Planned script hooks and studio-grade edits turning everyday medical expertise into patient trust.",
-    tags: ["HEALTHCARE", "EXPLAINER"],
-    category: "Clinic / Doctor Trust",
-    videoSrc: "/videos/reel-04.mp4",
-    url: "https://www.instagram.com/reel/DdgskvrxVeO/?avpt=b3VhcXQ1N2U2N2Qy",
-    orientation: "portrait" as const,
-    orientation: "portrait" as const,
-  },
-  {
     id: "DfMzmw7xt7W",
     handle: "@promotionhub.inc",
     title: "THEATRE COMMERCIAL",
