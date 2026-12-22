@@ -97,7 +97,11 @@ function ReelVideoCard({
         />
 
         {/* Top Bar: IG Handle + Tap for Sound */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 via-black/30 to-transparent p-3.5 sm:p-4">
+        <div
+          className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 via-black/30 to-transparent ${
+            isLandscape ? "p-2.5 sm:p-4" : "p-3.5 sm:p-4"
+          }`}
+        >
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
             <FaInstagram className="size-3.5 text-primary" aria-hidden="true" />
             {reel.handle}
@@ -145,8 +149,14 @@ function ReelVideoCard({
           </button>
         ) : null}
 
-        {/* Bottom Editorial Overlay */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/95 via-black/70 to-transparent px-4 pt-16 pb-4">
+        {/* Bottom Editorial Overlay (stays below video on mobile for landscape cards so it never covers the video) */}
+        <div
+          className={
+            isLandscape
+              ? "hidden pointer-events-none sm:block sm:absolute sm:inset-x-0 sm:bottom-0 sm:z-20 sm:bg-gradient-to-t sm:from-black/95 sm:via-black/70 sm:to-transparent sm:px-6 sm:pt-16 sm:pb-5"
+              : "pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/95 via-black/70 to-transparent px-4 pt-16 pb-4"
+          }
+        >
           <div className="flex flex-wrap gap-1.5">
             {reel.tags.map((tag) => (
               <span
@@ -178,6 +188,40 @@ function ReelVideoCard({
           </div>
         </div>
       </div>
+
+      {isLandscape ? (
+        <div className="bg-ink px-4 pt-3.5 pb-4 sm:hidden">
+          <div className="flex flex-wrap gap-1.5">
+            {reel.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white/90 uppercase"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <h3 className="mt-2.5 text-base font-extrabold tracking-tight text-white uppercase">
+            {reel.title}
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-white/75">
+            {reel.description}
+          </p>
+
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/15 pt-2.5 text-[11px]">
+            <span className="font-medium text-white/60">{reel.category}</span>
+            <a
+              href={reel.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-primary transition-colors hover:text-white"
+            >
+              Watch on IG <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      ) : null}
     </li>
   );
 }
