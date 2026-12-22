@@ -60,18 +60,6 @@ export function HomeHighlights() {
               <SplitWords text="Under One Roof" />
             </span>
           </SectionHeading>
-
-          <div className="mt-8 hidden items-center justify-center lg:flex">
-            <img
-              data-highlights-art=""
-              src="/images/promo-3d-chart.jpg"
-              alt="3D golden growth analytics bars"
-              width={500}
-              height={500}
-              loading="lazy"
-              className="pointer-events-none aspect-square w-64 mix-blend-multiply will-change-transform"
-            />
-          </div>
         </div>
 
         {/* Right Column Cards */}
