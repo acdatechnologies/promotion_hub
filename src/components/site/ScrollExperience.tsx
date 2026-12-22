@@ -87,9 +87,9 @@ export function ScrollExperience() {
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: isCompact ? "+=220%" : "+=300%",
+          end: isCompact ? "+=180%" : "+=210%",
           pin: true,
-          scrub: 1,
+          scrub: 0.25,
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress;
@@ -190,6 +190,7 @@ export function ScrollExperience() {
   return (
     <section
       ref={sectionRef}
+      data-scroll-3d-section=""
       aria-label="Interactive 3D Growth Engine"
       className="relative h-[100svh] w-full overflow-hidden px-3 py-3 sm:px-6 sm:py-5"
     >

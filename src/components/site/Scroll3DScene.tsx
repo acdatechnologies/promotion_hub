@@ -241,7 +241,7 @@ function AngelWing({
       </mesh>
 
       {primaries.map((f, idx) => (
-        <mesh key={`p-${idx}`} geometry={primaryGeos[idx]} position={f.pos} rotation={f.rot} castShadow>
+        <mesh key={`p-${idx}`} geometry={primaryGeos[idx]} position={f.pos} rotation={f.rot}>
           <meshStandardMaterial
             color={f.color}
             emissive="#fce000"
@@ -254,7 +254,7 @@ function AngelWing({
       ))}
 
       {secondaries.map((f, idx) => (
-        <mesh key={`s-${idx}`} geometry={secondaryGeos[idx]} position={f.pos} rotation={f.rot} castShadow>
+        <mesh key={`s-${idx}`} geometry={secondaryGeos[idx]} position={f.pos} rotation={f.rot}>
           <meshStandardMaterial
             color={f.color}
             emissive="#f59e0b"
@@ -267,7 +267,7 @@ function AngelWing({
       ))}
 
       {coverts.map((f, idx) => (
-        <mesh key={`c-${idx}`} geometry={covertGeos[idx]} position={f.pos} rotation={f.rot} castShadow>
+        <mesh key={`c-${idx}`} geometry={covertGeos[idx]} position={f.pos} rotation={f.rot}>
           <meshStandardMaterial
             color={f.color}
             emissive="#fce000"
@@ -280,7 +280,7 @@ function AngelWing({
       ))}
 
       {crests.map((f, idx) => (
-        <mesh key={`cr-${idx}`} geometry={crestGeos[idx]} position={f.pos} rotation={f.rot} castShadow>
+        <mesh key={`cr-${idx}`} geometry={crestGeos[idx]} position={f.pos} rotation={f.rot}>
           <meshStandardMaterial
             color={f.color}
             emissive="#fef08a"
@@ -389,9 +389,10 @@ function GallopingHorse({
     };
   }, [actions, names, reducedMotion]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     if (!groupRef.current) return;
 
+    const dt = Math.min(delta, 0.05);
     const p = THREE.MathUtils.clamp(progressRef.current, 0, 1);
 
     // On mobile, start at z=-7.5 so the Angel Horse is clearly visible at Stage 01 and gallops forward
@@ -403,21 +404,22 @@ function GallopingHorse({
     // Scale increases naturally as the horse approaches (raw Horse.glb height ~183 units)
     const targetScale = THREE.MathUtils.lerp(isCompact ? 0.0088 : 0.0058, isCompact ? 0.0132 : 0.0142, p);
 
-    groupRef.current.position.x = THREE.MathUtils.lerp(groupRef.current.position.x, targetX, 0.1);
-    groupRef.current.position.z = THREE.MathUtils.lerp(groupRef.current.position.z, targetZ, 0.1);
+    groupRef.current.position.x = THREE.MathUtils.damp(groupRef.current.position.x, targetX, 11, dt);
+    groupRef.current.position.z = THREE.MathUtils.damp(groupRef.current.position.z, targetZ, 11, dt);
     groupRef.current.position.y = reducedMotion
       ? 0
       : Math.abs(Math.sin(state.clock.elapsedTime * 5.2)) * 0.045;
 
     groupRef.current.scale.setScalar(
-      THREE.MathUtils.lerp(groupRef.current.scale.x, targetScale, 0.1),
+      THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 11, dt),
     );
 
     // Subtle body yaw toward camera
-    groupRef.current.rotation.y = THREE.MathUtils.lerp(
+    groupRef.current.rotation.y = THREE.MathUtils.damp(
       groupRef.current.rotation.y,
       Math.sin(p * Math.PI) * 0.08,
-      0.08,
+      9,
+      dt,
     );
 
     // Gentle angel-wing flap synchronized with the gallop
@@ -513,14 +515,16 @@ function DustParticles({
   }, [geometry, material]);
 
   useFrame((_, delta) => {
-    uniforms.uProgress.value = THREE.MathUtils.lerp(
+    const dt = Math.min(delta, 0.05);
+    uniforms.uProgress.value = THREE.MathUtils.damp(
       uniforms.uProgress.value,
       progressRef.current,
-      0.12,
+      11,
+      dt,
     );
     uniforms.uHorsePos.value.copy(horsePosRef.current);
     if (!reducedMotion) {
-      uniforms.uTime.value += Math.min(delta, 0.05);
+      uniforms.uTime.value += dt;
     }
   });
 
@@ -558,7 +562,8 @@ function ScrollCameraRig({
   const desiredLook = useMemo(() => new THREE.Vector3(0, 0.8, -12), []);
   const currentLook = useMemo(() => new THREE.Vector3(0, 0.8, -12), []);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
     const p = THREE.MathUtils.clamp(progressRef.current, 0, 1);
 
     // Camera moves closer & slightly lower as the horse approaches
@@ -567,18 +572,22 @@ function ScrollCameraRig({
     const camZ = THREE.MathUtils.lerp(isCompact ? 9.4 : 8.8, isCompact ? 7.6 : 5.7, p);
 
     desiredPos.set(camX, camY, camZ);
-    camera.position.lerp(desiredPos, 0.09);
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, desiredPos.x, 10, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, desiredPos.y, 10, dt);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, desiredPos.z, 10, dt);
 
     // On portrait mobile, look slightly lower so the horse sits in the upper-center above the 4 stage cards
     const lookY = THREE.MathUtils.lerp(isCompact ? 0.55 : 0.75, isCompact ? 1.0 : 1.35, p);
     desiredLook.set(horsePosRef.current.x * 0.6, lookY, horsePosRef.current.z + 0.5);
-    currentLook.lerp(desiredLook, 0.1);
+    currentLook.x = THREE.MathUtils.damp(currentLook.x, desiredLook.x, 11, dt);
+    currentLook.y = THREE.MathUtils.damp(currentLook.y, desiredLook.y, 11, dt);
+    currentLook.z = THREE.MathUtils.damp(currentLook.z, desiredLook.z, 11, dt);
     camera.lookAt(currentLook);
 
     if (camera instanceof THREE.PerspectiveCamera) {
       const targetFov = THREE.MathUtils.lerp(isCompact ? 58 : 52, isCompact ? 52 : 39, p);
       if (Math.abs(camera.fov - targetFov) > 0.05) {
-        camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.08);
+        camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 9, dt);
         camera.updateProjectionMatrix();
       }
     }
@@ -589,12 +598,12 @@ function ScrollCameraRig({
 
 export function Scroll3DScene({ progressRef, isCompact, reducedMotion }: Scroll3DSceneProps) {
   const horsePosRef = useRef(new THREE.Vector3(0, 0, -34));
-  const dustCount = isCompact ? 650 : 1600;
+  const dustCount = isCompact ? 450 : 900;
 
   return (
     <Canvas
       shadows
-      dpr={isCompact ? [1, 1.5] : [1, 2]}
+      dpr={isCompact ? [1, 1.25] : [1, 1.5]}
       camera={{
         position: [0, isCompact ? 1.75 : 1.55, isCompact ? 10.65 : 8.8],
         fov: isCompact ? 58 : 52,
@@ -618,8 +627,8 @@ export function Scroll3DScene({ progressRef, isCompact, reducedMotion }: Scroll3
         intensity={2.6}
         color="#fde047"
         castShadow
-        shadow-mapSize-width={isCompact ? 512 : 1024}
-        shadow-mapSize-height={isCompact ? 512 : 1024}
+        shadow-mapSize-width={512}
+        shadow-mapSize-height={512}
         shadow-camera-near={1}
         shadow-camera-far={50}
         shadow-camera-left={-10}
@@ -664,6 +673,7 @@ export function Scroll3DScene({ progressRef, isCompact, reducedMotion }: Scroll3
       <GroundPlane />
       <ContactShadows
         position={[0, 0.01, 0]}
+        frames={1}
         opacity={0.55}
         scale={22}
         blur={2.2}

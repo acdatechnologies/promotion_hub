@@ -23,6 +23,7 @@ export function GlobalMeetingBackground() {
   const [webglReady, setWebglReady] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -37,10 +38,26 @@ export function GlobalMeetingBackground() {
     const updateScrollProgress = () => {
       const doc = document.documentElement;
       const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-      progressRef.current = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      // Reach full story progress by ~72% of page scroll so characters animate earlier
+      const effectiveMax = Math.max(1, maxScroll * 0.72);
+      progressRef.current = Math.min(1, Math.max(0, window.scrollY / effectiveMax));
     };
 
     updateScrollProgress();
+
+    // Pause background WebGL rendering while a foreground 3D section is in view
+    let observer: IntersectionObserver | undefined;
+    const foreground3DSection = document.querySelector("[data-scroll-3d-section]");
+    if (foreground3DSection && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const isVisible = entries.some((entry) => entry.isIntersecting);
+          setPaused(isVisible);
+        },
+        { threshold: 0.05 },
+      );
+      observer.observe(foreground3DSection);
+    }
 
     const onMotionChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     motionQuery.addEventListener("change", onMotionChange);
@@ -48,6 +65,7 @@ export function GlobalMeetingBackground() {
     window.addEventListener("scroll", updateScrollProgress, { passive: true });
 
     return () => {
+      observer?.disconnect();
       motionQuery.removeEventListener("change", onMotionChange);
       window.removeEventListener("resize", checkCompact);
       window.removeEventListener("scroll", updateScrollProgress);
@@ -68,6 +86,7 @@ export function GlobalMeetingBackground() {
             isCompact={isCompact}
             reducedMotion={reducedMotion}
             backgroundMode="ivory"
+            paused={paused}
           />
         </Suspense>
       </div>

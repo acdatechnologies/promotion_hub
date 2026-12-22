@@ -8,6 +8,7 @@ export interface Meeting3DSceneProps {
   isCompact: boolean;
   reducedMotion: boolean;
   backgroundMode?: "dark" | "ivory";
+  paused?: boolean;
 }
 
 type CharacterAppearance = {
@@ -152,19 +153,23 @@ type CharacterPose = {
  * Sculpted relaxed-fit human torso matching the reference 3D character:
  * straight relaxed hem -> smooth chest -> seamless sloped shoulders -> short neck base.
  */
-function createHumanTorsoGeometry() {
-  const pts = [
-    new THREE.Vector2(0.01, 0.0),
-    new THREE.Vector2(0.162, 0.015), // relaxed hem
-    new THREE.Vector2(0.164, 0.16),  // straight relaxed torso
-    new THREE.Vector2(0.172, 0.34),  // soft chest
-    new THREE.Vector2(0.158, 0.43),  // seamless shoulder slope
-    new THREE.Vector2(0.068, 0.48),  // collar base
-    new THREE.Vector2(0.01, 0.49),
-  ];
-  const geo = new THREE.LatheGeometry(pts, 28);
-  geo.computeVertexNormals();
-  return geo;
+let sharedTorsoGeo: THREE.LatheGeometry | null = null;
+
+function getSharedHumanTorsoGeometry() {
+  if (!sharedTorsoGeo) {
+    const pts = [
+      new THREE.Vector2(0.01, 0.0),
+      new THREE.Vector2(0.162, 0.015), // relaxed hem
+      new THREE.Vector2(0.164, 0.16),  // straight relaxed torso
+      new THREE.Vector2(0.172, 0.34),  // soft chest
+      new THREE.Vector2(0.158, 0.43),  // seamless shoulder slope
+      new THREE.Vector2(0.068, 0.48),  // collar base
+      new THREE.Vector2(0.01, 0.49),
+    ];
+    sharedTorsoGeo = new THREE.LatheGeometry(pts, 24);
+    sharedTorsoGeo.computeVertexNormals();
+  }
+  return sharedTorsoGeo;
 }
 
 /**
@@ -194,10 +199,7 @@ function StylizedCharacter({
   const leftShinRef = useRef<THREE.Group>(null);
   const rightShinRef = useRef<THREE.Group>(null);
 
-  const torsoGeo = useMemo(() => createHumanTorsoGeometry(), []);
-  useEffect(() => {
-    return () => torsoGeo.dispose();
-  }, [torsoGeo]);
+  const torsoGeo = useMemo(() => getSharedHumanTorsoGeometry(), []);
 
   useFrame(() => {
     const p = poseRef.current;
@@ -716,9 +718,10 @@ function MeetingStoryRig({
     { startX: 10, startZ: -8.5, meetX: 2.15, meetZ: -0.95, rotY: -Math.PI * 0.38 },
   ];
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const p = THREE.MathUtils.clamp(progressRef.current, 0, 1);
     const t = reducedMotion ? 0 : state.clock.elapsedTime;
+    const dt = Math.min(delta, 0.05);
 
     // Scene timelines:
     // S1: 0.00 - 0.22 (Director seated)
@@ -825,8 +828,12 @@ function MeetingStoryRig({
       desiredLook.set(0, 1.0, -0.2);
     }
 
-    camera.position.lerp(desiredCam, 0.08);
-    currentLook.lerp(desiredLook, 0.09);
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, desiredCam.x, 7, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, desiredCam.y, 7, dt);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, desiredCam.z, 7, dt);
+    currentLook.x = THREE.MathUtils.damp(currentLook.x, desiredLook.x, 8, dt);
+    currentLook.y = THREE.MathUtils.damp(currentLook.y, desiredLook.y, 8, dt);
+    currentLook.z = THREE.MathUtils.damp(currentLook.z, desiredLook.z, 8, dt);
     camera.lookAt(currentLook);
   });
 
@@ -868,6 +875,7 @@ export function Meeting3DScene({
   isCompact,
   reducedMotion,
   backgroundMode = "dark",
+  paused = false,
 }: Meeting3DSceneProps) {
   const isIvory = backgroundMode === "ivory";
   const bgHex = isIvory ? "#fbf9f1" : "#141210";
@@ -875,15 +883,16 @@ export function Meeting3DScene({
 
   return (
     <Canvas
-      shadows
-      dpr={isCompact ? [1, 1.5] : [1, 2]}
+      shadows={!isIvory}
+      frameloop={paused ? "never" : "always"}
+      dpr={isIvory ? (isCompact ? [1, 1.15] : [1, 1.25]) : isCompact ? [1, 1.25] : [1, 1.5]}
       camera={{
         position: [0, 1.55, isCompact ? 3.2 : 2.2],
         fov: isCompact ? 54 : 46,
         near: 0.1,
         far: 60,
       }}
-      gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
+      gl={{ antialias: !isIvory, powerPreference: "high-performance", alpha: true }}
       className="h-full w-full"
     >
       <color attach="background" args={[bgHex]} />
@@ -894,9 +903,9 @@ export function Meeting3DScene({
         position={[5, 8, 6]}
         intensity={isIvory ? 1.85 : 2.4}
         color="#fde68a"
-        castShadow
-        shadow-mapSize-width={isCompact ? 512 : 1024}
-        shadow-mapSize-height={isCompact ? 512 : 1024}
+        castShadow={!isIvory}
+        shadow-mapSize-width={512}
+        shadow-mapSize-height={512}
       />
       <spotLight position={[-5, 6, -4]} angle={0.55} penumbra={0.8} intensity={isIvory ? 18 : 36} color="#fce000" />
       <pointLight position={[0, 2.5, 2]} intensity={isIvory ? 4 : 8} color="#fffbeb" distance={14} />
@@ -907,13 +916,14 @@ export function Meeting3DScene({
         <MeetingStoryRig progressRef={progressRef} isCompact={isCompact} reducedMotion={reducedMotion} />
       </Suspense>
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow={!isIvory}>
         <planeGeometry args={[40, 40]} />
         <meshStandardMaterial color={floorHex} metalness={0.08} roughness={0.88} />
       </mesh>
 
       <ContactShadows
         position={[0, 0.005, 0]}
+        frames={1}
         opacity={isIvory ? 0.25 : 0.5}
         scale={16}
         blur={2.4}
