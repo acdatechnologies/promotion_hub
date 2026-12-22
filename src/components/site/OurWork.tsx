@@ -15,43 +15,61 @@ function ReelVideoCard({
 }: {
   reel: ReelItem;
   unmutedId: string | null;
-  onToggleSound: (id: string) => void;
+  onToggleSound: (id: string, forceState?: boolean) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const isUnmuted = unmutedId === reel.id;
 
-  function playVideo() {
+  function playVideo(withSound = false) {
     const vid = videoRef.current;
     if (!vid) return;
+
+    if (withSound) {
+      vid.muted = false;
+      vid
+        .play()
+        .then(() => {
+          setIsPlaying(true);
+          onToggleSound(reel.id, true);
+        })
+        .catch(() => {
+          // Browser autoplay policy blocked unmuted hover before user interaction; fall back to muted playback
+          vid.muted = true;
+          vid.play().then(() => setIsPlaying(true)).catch(() => {});
+        });
+      return;
+    }
+
     vid.play().then(() => setIsPlaying(true)).catch(() => {});
   }
 
   function pauseVideo() {
     const vid = videoRef.current;
-    if (!vid || isUnmuted) return;
+    if (!vid) return;
     vid.pause();
+    vid.muted = true;
     setIsPlaying(false);
+    if (isUnmuted) onToggleSound(reel.id, false);
   }
 
   function handleCardTap() {
     const vid = videoRef.current;
     if (!vid) return;
     if (vid.paused) {
-      vid.play().then(() => setIsPlaying(true)).catch(() => {});
+      playVideo(true);
     } else if (!isUnmuted) {
-      onToggleSound(reel.id);
+      vid.muted = false;
+      onToggleSound(reel.id, true);
     } else {
-      vid.pause();
-      setIsPlaying(false);
-      onToggleSound(reel.id);
+      pauseVideo();
     }
   }
 
   return (
     <li
       data-stagger-card=""
-      onMouseEnter={playVideo}
+      onMouseEnter={() => playVideo(true)}
       onMouseLeave={pauseVideo}
       className="reveal group relative mx-auto flex w-full max-w-[360px] flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-ink text-white shadow-lift transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/70 sm:max-w-none"
     >
@@ -79,8 +97,10 @@ function ReelVideoCard({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              onToggleSound(reel.id);
-              playVideo();
+              const nextUnmuted = !isUnmuted;
+              if (videoRef.current) videoRef.current.muted = !nextUnmuted;
+              onToggleSound(reel.id, nextUnmuted);
+              if (nextUnmuted) playVideo(true);
             }}
             className={`pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold tracking-wider uppercase backdrop-blur-md transition-all ${
               isUnmuted
@@ -164,8 +184,13 @@ export function OurWork() {
     },
   });
 
-  function handleToggleSound(id: string) {
-    setUnmutedId((prev) => (prev === id ? null : id));
+  function handleToggleSound(id: string, forceState?: boolean) {
+    setUnmutedId((prev) => {
+      if (typeof forceState === "boolean") {
+        return forceState ? id : prev === id ? null : prev;
+      }
+      return prev === id ? null : id;
+    });
   }
 
   return (

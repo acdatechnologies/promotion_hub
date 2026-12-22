@@ -28,8 +28,8 @@ function IndustriesPage() {
       <PageHeader
         eyebrow="Industries We Cover"
         sub="Different markets need different visual hooks. Explore how we tailor scripts, shoot styles and reels across 16+ business categories."
-        image="/images/promo-3d-megaphone.jpg"
-        imageAlt="3D golden megaphone representing local market reach"
+        videoSrc="/videos/reel-03.mp4"
+        videoTitle="Promotion Hub Showroom Spotlight Reel"
       >
         Built for Every <span className="serif-accent">Local Market</span>
       </PageHeader>

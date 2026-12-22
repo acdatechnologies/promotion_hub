@@ -1,5 +1,6 @@
-import { useId, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Link, type LinkProps } from "@tanstack/react-router";
+import { Play, Volume2, VolumeX } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -64,13 +65,52 @@ export function PageHeader({
   sub,
   image,
   imageAlt = "",
+  videoSrc,
+  videoTitle = "Featured Industry Reel",
 }: {
   eyebrow: string;
   children: ReactNode;
   sub?: string;
   image?: string;
   imageAlt?: string;
+  videoSrc?: string;
+  videoTitle?: string;
 }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isUnmuted, setIsUnmuted] = useState(false);
+
+  function playHeaderVideo(withSound = false) {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (withSound) {
+      vid.muted = false;
+      vid
+        .play()
+        .then(() => {
+          setIsPlaying(true);
+          setIsUnmuted(true);
+        })
+        .catch(() => {
+          vid.muted = true;
+          vid.play().then(() => setIsPlaying(true)).catch(() => {});
+        });
+      return;
+    }
+    vid.play().then(() => setIsPlaying(true)).catch(() => {});
+  }
+
+  function pauseHeaderVideo() {
+    const vid = videoRef.current;
+    if (!vid) return;
+    vid.pause();
+    vid.muted = true;
+    setIsPlaying(false);
+    setIsUnmuted(false);
+  }
+
+  const hasMedia = Boolean(image || videoSrc);
+
   return (
     <section className="relative isolate overflow-hidden border-b border-border/60 px-4 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12 lg:pt-20 lg:pb-16">
       <div className="glow pulse-glow -top-24 right-[-10%] -z-10 size-[28rem] opacity-55 sm:size-[34rem]" aria-hidden="true" />
@@ -84,7 +124,7 @@ export function PageHeader({
       <div
         className={cn(
           "mx-auto max-w-7xl",
-          image && "grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-10",
+          hasMedia && "grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-10",
         )}
       >
         <div className="relative">
@@ -108,7 +148,58 @@ export function PageHeader({
           ) : null}
         </div>
 
-        {image ? (
+        {videoSrc ? (
+          <div
+            className="hero-enter relative mx-auto w-56 sm:w-64 lg:w-72"
+            style={{ "--delay": "160ms" } as CSSProperties}
+            onMouseEnter={() => playHeaderVideo(true)}
+            onMouseLeave={pauseHeaderVideo}
+          >
+            <Sparkle className="sparkle-twinkle absolute -top-3 -right-3 z-20 size-5 text-amber" />
+            <div className="group relative aspect-[9/16] overflow-hidden rounded-[2rem] border border-border bg-ink shadow-lift">
+              <video
+                ref={videoRef}
+                src={videoSrc}
+                title={videoTitle}
+                loop
+                muted={!isUnmuted}
+                playsInline
+                preload="metadata"
+                onClick={() => (isPlaying ? pauseHeaderVideo() : playHeaderVideo(true))}
+                className="h-full w-full cursor-pointer object-cover"
+              />
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (isUnmuted) {
+                    if (videoRef.current) videoRef.current.muted = true;
+                    setIsUnmuted(false);
+                  } else {
+                    playHeaderVideo(true);
+                  }
+                }}
+                aria-label={isUnmuted ? "Mute video" : "Unmute video"}
+                className="absolute top-3 right-3 z-20 inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-black/60 px-2.5 py-1 text-[10px] font-bold text-white uppercase backdrop-blur-md"
+              >
+                {isUnmuted ? <Volume2 className="size-3 text-primary" /> : <VolumeX className="size-3" />}
+                {isUnmuted ? "Sound" : "Tap Sound"}
+              </button>
+              {!isPlaying ? (
+                <button
+                  type="button"
+                  onClick={() => playHeaderVideo(true)}
+                  aria-label={`Play ${videoTitle}`}
+                  className="absolute inset-0 z-10 flex cursor-pointer items-center justify-center bg-black/15"
+                >
+                  <span className="grid size-12 place-items-center rounded-full border border-white/30 bg-black/55 text-primary shadow-lift backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
+                    <Play className="size-5 translate-x-0.5 fill-current" aria-hidden="true" />
+                  </span>
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : image ? (
           <div
             className="hero-enter relative mx-auto w-40 sm:w-52 lg:w-64"
             style={{ "--delay": "160ms" } as CSSProperties}
