@@ -124,7 +124,7 @@ export function PageHeader({
       <div
         className={cn(
           "mx-auto max-w-7xl",
-          hasMedia && "grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10",
+          hasMedia && "grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10",
         )}
       >
         <div className="relative">
@@ -150,13 +150,13 @@ export function PageHeader({
 
         {videoSrc ? (
           <div
-            className="hero-enter relative mx-auto w-full max-w-[440px] lg:max-w-none"
+            className="hero-enter relative mx-auto w-full max-w-[560px] lg:max-w-none"
             style={{ "--delay": "160ms" } as CSSProperties}
             onMouseEnter={() => playHeaderVideo(true)}
             onMouseLeave={pauseHeaderVideo}
           >
             <Sparkle className="sparkle-twinkle absolute -top-3 -right-3 z-20 size-5 text-amber" />
-            <div className="group relative aspect-video overflow-hidden rounded-[1.75rem] border border-border bg-ink shadow-lift">
+            <div className="group relative aspect-video overflow-hidden rounded-[1.75rem] border border-border bg-gradient-to-br from-ink via-neutral-900 to-amber-950/40 shadow-lift">
               <video
                 ref={videoRef}
                 src={videoSrc}
@@ -166,7 +166,7 @@ export function PageHeader({
                 playsInline
                 preload="metadata"
                 onClick={() => (isPlaying ? pauseHeaderVideo() : playHeaderVideo(true))}
-                className="h-full w-full cursor-pointer object-contain"
+                className="relative z-10 h-full w-full cursor-pointer object-contain"
               />
               <button
                 type="button"
