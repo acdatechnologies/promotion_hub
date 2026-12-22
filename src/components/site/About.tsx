@@ -77,39 +77,49 @@ export function About() {
         <div className="grid gap-6 lg:grid-cols-2">
           <div
             data-stagger-card=""
-            className="reveal rounded-[2rem] border border-border bg-card p-8 shadow-soft sm:p-10"
+            className="reveal group relative overflow-hidden rounded-[2rem] border border-border bg-card p-8 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-gold hover:shadow-lift active:scale-[0.985] active:border-gold sm:p-10"
           >
-            <p className="text-xs font-bold tracking-[0.22em] text-amber uppercase">
+            <div className="card-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
+            <p className="relative text-xs font-bold tracking-[0.22em] text-amber uppercase">
               {aboutContent.story.eyebrow}
             </p>
-            <h3 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h3 className="relative mt-3 text-2xl font-extrabold tracking-tight transition-transform duration-300 group-hover:translate-x-0.5 sm:text-3xl">
               {aboutContent.story.headline}
             </h3>
-            <div className="mt-5 space-y-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <div className="relative mt-5 space-y-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
               {aboutContent.story.paragraphs.map((p) => (
                 <p key={p}>{p}</p>
               ))}
             </div>
+            <span
+              className="bg-gradient-sun absolute bottom-0 left-0 h-1 w-0 transition-all duration-500 ease-out group-hover:w-full group-active:w-full"
+              aria-hidden="true"
+            />
           </div>
 
           <div
             data-stagger-card=""
-            className="reveal rounded-[2rem] border border-border bg-card p-8 shadow-soft sm:p-10"
+            className="reveal group relative overflow-hidden rounded-[2rem] border border-border bg-card p-8 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-gold hover:shadow-lift active:scale-[0.985] active:border-gold sm:p-10"
           >
-            <p className="text-xs font-bold tracking-[0.22em] text-amber uppercase">
+            <div className="card-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
+            <p className="relative text-xs font-bold tracking-[0.22em] text-amber uppercase">
               {aboutContent.philosophy.eyebrow}
             </p>
-            <h3 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h3 className="relative mt-3 text-2xl font-extrabold tracking-tight transition-transform duration-300 group-hover:translate-x-0.5 sm:text-3xl">
               {aboutContent.philosophy.headline}
             </h3>
-            <ul className="mt-5 space-y-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <ul className="relative mt-5 space-y-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
               {aboutContent.philosophy.points.map((pt) => (
-                <li key={pt} className="flex items-start gap-2.5">
-                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-amber" aria-hidden="true" />
+                <li key={pt} className="flex items-start gap-2.5 transition-transform duration-300 group-hover:translate-x-0.5">
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-amber transition-transform duration-300 group-hover:scale-125" aria-hidden="true" />
                   <span>{pt}</span>
                 </li>
               ))}
             </ul>
+            <span
+              className="bg-gradient-sun absolute bottom-0 left-0 h-1 w-0 transition-all duration-500 ease-out group-hover:w-full group-active:w-full"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
@@ -117,42 +127,57 @@ export function About() {
         <div className="grid gap-6 md:grid-cols-2">
           <div
             data-stagger-card=""
-            className="reveal rounded-[2rem] border border-gold/50 bg-gradient-to-br from-sun-soft/60 to-card p-8 shadow-soft sm:p-10"
+            className="reveal group relative overflow-hidden rounded-[2rem] border border-gold/50 bg-gradient-to-br from-sun-soft/60 to-card p-8 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-gold hover:shadow-lift active:scale-[0.985] sm:p-10"
           >
-            <p className="text-xs font-bold tracking-[0.22em] text-amber uppercase">Our Vision</p>
-            <p className="mt-4 text-lg leading-relaxed font-semibold text-foreground">
+            <div className="card-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
+            <p className="relative text-xs font-bold tracking-[0.22em] text-amber uppercase">Our Vision</p>
+            <p className="relative mt-4 text-lg leading-relaxed font-semibold text-foreground transition-transform duration-300 group-hover:translate-x-0.5">
               {aboutContent.vision}
             </p>
+            <span
+              className="bg-gradient-sun absolute bottom-0 left-0 h-1 w-0 transition-all duration-500 ease-out group-hover:w-full group-active:w-full"
+              aria-hidden="true"
+            />
           </div>
           <div
             data-stagger-card=""
-            className="reveal rounded-[2rem] border border-border bg-card p-8 shadow-soft sm:p-10"
+            className="reveal group relative overflow-hidden rounded-[2rem] border border-border bg-card p-8 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-gold hover:shadow-lift active:scale-[0.985] active:border-gold sm:p-10"
           >
-            <p className="text-xs font-bold tracking-[0.22em] text-amber uppercase">Our Mission</p>
-            <div className="mt-4 space-y-3 text-base leading-relaxed text-foreground/85">
+            <div className="card-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
+            <p className="relative text-xs font-bold tracking-[0.22em] text-amber uppercase">Our Mission</p>
+            <div className="relative mt-4 space-y-3 text-base leading-relaxed text-foreground/85">
               {aboutContent.mission.map((m) => (
                 <p key={m}>{m}</p>
               ))}
             </div>
+            <span
+              className="bg-gradient-sun absolute bottom-0 left-0 h-1 w-0 transition-all duration-500 ease-out group-hover:w-full group-active:w-full"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
         {/* Part of VND Media Group */}
         <div
           data-stagger-card=""
-          className="reveal rounded-[2rem] border border-ink/15 bg-ink p-8 text-background shadow-lift sm:p-12"
+          className="reveal group relative overflow-hidden rounded-[2rem] border border-ink/15 bg-ink p-8 text-background shadow-lift transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary/60 active:scale-[0.99] sm:p-12"
         >
-          <p className="text-xs font-bold tracking-[0.22em] text-primary uppercase">
+          <div className="glow -top-24 -right-24 size-72 opacity-25 transition-opacity duration-500 group-hover:opacity-45" aria-hidden="true" />
+          <p className="relative text-xs font-bold tracking-[0.22em] text-primary uppercase">
             {aboutContent.group.eyebrow}
           </p>
-          <h3 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <h3 className="relative mt-3 text-2xl font-extrabold tracking-tight transition-transform duration-300 group-hover:translate-x-0.5 sm:text-3xl">
             {aboutContent.group.tagline}
           </h3>
-          <div className="mt-5 grid gap-4 text-sm leading-relaxed text-background/80 sm:grid-cols-2 sm:text-base">
+          <div className="relative mt-5 grid gap-4 text-sm leading-relaxed text-background/80 sm:grid-cols-2 sm:text-base">
             {aboutContent.group.paragraphs.map((p) => (
               <p key={p}>{p}</p>
             ))}
           </div>
+          <span
+            className="bg-gradient-sun absolute bottom-0 left-0 h-1 w-0 transition-all duration-500 ease-out group-hover:w-full group-active:w-full"
+            aria-hidden="true"
+          />
         </div>
       </div>
     </section>

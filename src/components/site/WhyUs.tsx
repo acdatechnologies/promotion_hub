@@ -31,17 +31,23 @@ export function WhyUs() {
             <li
               key={point}
               data-stagger-card=""
-              className="reveal group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:bg-sun-soft/40 hover:shadow-lift"
+              className="reveal card-sheen group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:bg-sun-soft/40 hover:shadow-lift active:-translate-y-1 active:scale-[0.985] active:border-gold"
             >
-              <span className="icon-tile size-11 shrink-0 rounded-full">
-                <CheckCircle2 className="size-5" strokeWidth={2.2} aria-hidden="true" />
+              <span className="why-float inline-flex shrink-0 rounded-full transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 group-active:scale-110" style={{ "--delay": `${i * 150}ms` } as React.CSSProperties}>
+                <span className="icon-tile size-11 rounded-full transition-shadow duration-300 group-hover:ring-4 group-hover:ring-primary/35">
+                  <CheckCircle2 className="size-5" strokeWidth={2.2} aria-hidden="true" />
+                </span>
               </span>
               <div className="min-w-0">
                 <span className="text-[11px] font-bold tracking-[0.2em] text-amber uppercase">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <p className="mt-0.5 text-base font-bold tracking-tight text-foreground">{point}</p>
+                <p className="mt-0.5 text-base font-bold tracking-tight text-foreground transition-transform duration-300 group-hover:translate-x-0.5">{point}</p>
               </div>
+              <span
+                className="bg-gradient-sun absolute bottom-0 left-0 h-1 w-0 transition-all duration-500 ease-out group-hover:w-full group-active:w-full"
+                aria-hidden="true"
+              />
             </li>
           ))}
         </ul>
