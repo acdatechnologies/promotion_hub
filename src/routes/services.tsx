@@ -27,7 +27,7 @@ function ServicesPage() {
     <PageLayout>
       <PageHeader
         eyebrow="Our Services"
-        sub="From monthly content calendars and script writing to on-site shoots, crisp edits and scheduled publishing—we handle every step."
+        sub="Content production, social media management, creative design, brand promotions, influencer marketing, organic growth and branding."
       >
         Everything Your Brand Needs to <span className="serif-accent">Show Up</span>
       </PageHeader>

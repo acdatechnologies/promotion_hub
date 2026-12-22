@@ -19,16 +19,16 @@ export function ProcessSteps() {
     <section ref={sectionRef} className="px-4 py-12 sm:px-8 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl">
         <SectionHeading
-          eyebrow="How We Work"
-          sub="A predictable monthly workflow so you stay focused on running your business while we run your content."
+          eyebrow="Our Process"
+          sub="A clear, structured workflow built to turn everyday business moments into consistent organic growth."
         >
-          <SplitWords text="From Shoot Day to" />{" "}
+          <SplitWords text="Understand. Plan. Create." />{" "}
           <span className="serif-accent">
-            <SplitWords text="Real Leads" />
+            <SplitWords text="Publish. Grow." />
           </span>
         </SectionHeading>
 
-        <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {processSteps.map((item) => (
             <li
               key={item.step}

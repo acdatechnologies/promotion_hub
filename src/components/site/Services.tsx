@@ -1,54 +1,28 @@
 import { useRef } from "react";
 import {
-  BarChart3,
-  CalendarCheck,
+  Check,
   Clapperboard,
-  FileText,
-  LayoutGrid,
-  Scissors,
-  Send,
+  Megaphone,
+  Palette,
+  Share2,
+  TrendingUp,
+  UserCheck,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 
+import { servicesList } from "@/lib/site-data";
 import { SplitWords, useSectionMotion } from "./MotionPrimitives";
 import { SectionHeading } from "./shared";
 
-const services: { title: string; text: string; icon: LucideIcon }[] = [
-  {
-    title: "Professional Video Production",
-    text: "High-quality shoots captured on your agreed shoot days with crisp framing and audio.",
-    icon: Clapperboard,
-  },
-  {
-    title: "Video Editing",
-    text: "Clean cuts, captions, color grading and up to 2 revision rounds per video.",
-    icon: Scissors,
-  },
-  {
-    title: "Monthly Content Planning",
-    text: "Structured themes, hooks and campaign topics mapped out before every month.",
-    icon: LayoutGrid,
-  },
-  {
-    title: "Video Script Writing",
-    text: "Scroll-stopping scripts tailored around your brand voice, offers and audience.",
-    icon: FileText,
-  },
-  {
-    title: "Social Media Account Handling",
-    text: "End-to-end daily management of your profiles, captions and channel hygiene.",
-    icon: Send,
-  },
-  {
-    title: "Video Publishing & Scheduling",
-    text: "Approved reels and posts published right on schedule for consistent reach.",
-    icon: CalendarCheck,
-  },
-  {
-    title: "Monthly Performance Report",
-    text: "Clear monthly insights on views, engagement and growth reviewed with you.",
-    icon: BarChart3,
-  },
+const serviceIcons: LucideIcon[] = [
+  Clapperboard,
+  Share2,
+  Palette,
+  Megaphone,
+  Users,
+  TrendingUp,
+  UserCheck,
 ];
 
 export function Services() {
@@ -73,42 +47,52 @@ export function Services() {
         </SectionHeading>
 
         <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map(({ title, text, icon: Icon }, i) => (
-            <li
-              key={title}
-              data-stagger-card=""
-              className={`reveal group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-7 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-gold hover:shadow-lift ${
-                i === services.length - 1
-                  ? "sm:col-span-2 sm:mx-auto sm:w-full sm:max-w-[calc(50%-0.625rem)] lg:col-span-1 lg:col-start-2 lg:max-w-none"
-                  : ""
-              }`}
-            >
-              <div className="card-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
-              <div className="relative flex items-start justify-between">
+          {servicesList.map(({ title, items }, i) => {
+            const Icon = serviceIcons[i] ?? Clapperboard;
+            return (
+              <li
+                key={title}
+                data-stagger-card=""
+                className={`reveal group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-7 shadow-soft transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-gold hover:shadow-lift ${
+                  i === servicesList.length - 1
+                    ? "sm:col-span-2 sm:mx-auto sm:w-full sm:max-w-[calc(50%-0.625rem)] lg:col-span-1 lg:col-start-2 lg:max-w-none"
+                    : ""
+                }`}
+              >
+                <div className="card-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
+                <div>
+                  <div className="relative flex items-start justify-between">
+                    <span
+                      className="why-float inline-flex rounded-full transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-6"
+                      style={{ "--delay": `${i * 180}ms` } as React.CSSProperties}
+                    >
+                      <span className="icon-tile size-14 transition-shadow duration-300 group-hover:ring-4 group-hover:ring-primary/35">
+                        <Icon className="size-6 transition-transform duration-300 group-hover:scale-110" strokeWidth={2.2} aria-hidden="true" />
+                      </span>
+                    </span>
+                    <span className="serif-accent text-3xl leading-none text-ink/55 transition-all duration-300 ease-out group-hover:scale-110 group-hover:text-ink">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h3 className="relative mt-6 text-xl font-bold tracking-tight transition-transform duration-300 ease-out group-hover:translate-x-0.5">
+                    {title}
+                  </h3>
+                  <ul className="relative mt-4 space-y-2 text-sm text-muted-foreground">
+                    {items.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <Check className="mt-0.5 size-4 shrink-0 text-amber" strokeWidth={2.5} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
                 <span
-                  className="why-float inline-flex rounded-full transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-6"
-                  style={{ "--delay": `${i * 180}ms` } as React.CSSProperties}
-                >
-                  <span className="icon-tile size-14 transition-shadow duration-300 group-hover:ring-4 group-hover:ring-primary/35">
-                    <Icon className="size-6 transition-transform duration-300 group-hover:scale-110" strokeWidth={2.2} aria-hidden="true" />
-                  </span>
-                </span>
-                <span className="serif-accent text-3xl leading-none text-ink/55 transition-all duration-300 ease-out group-hover:scale-110 group-hover:text-ink">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <div className="relative mt-7">
-                <h3 className="text-xl font-bold tracking-tight transition-transform duration-300 ease-out group-hover:translate-x-0.5">
-                  {title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
-              </div>
-              <span
-                className="bg-gradient-sun absolute bottom-0 left-0 h-1 w-0 transition-all duration-500 ease-out group-hover:w-full"
-                aria-hidden="true"
-              />
-            </li>
-          ))}
+                  className="bg-gradient-sun absolute bottom-0 left-0 h-1 w-0 transition-all duration-500 ease-out group-hover:w-full"
+                  aria-hidden="true"
+                />
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>

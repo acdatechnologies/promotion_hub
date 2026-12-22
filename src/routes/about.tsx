@@ -27,8 +27,8 @@ function AboutPage() {
   return (
     <PageLayout>
       <PageHeader
-        eyebrow="About Promotion Hub"
-        sub="A full-service social media and video marketing team from VNDMedia Group in Anna Nagar, Palani—built to help local businesses stand out online."
+        eyebrow="A VND Media Group Company"
+        sub="Making businesses discoverable through creative content, strategic social media management and meaningful brand promotions."
         image="/images/about-team.jpg"
         imageAlt="Promotion Hub creative team"
       >
