@@ -102,7 +102,7 @@ export function ScrollExperience() {
           y: forward ? -18 : 18,
           filter: "blur(4px)",
           pointerEvents: "none",
-          duration: 0.45,
+          duration: 0.75,
           ease: "power2.inOut",
         });
       }
@@ -111,7 +111,7 @@ export function ScrollExperience() {
         gsap.fromTo(
           nextText,
           { opacity: 0, y: forward ? 18 : -18, filter: "blur(4px)", pointerEvents: "none" },
-          { opacity: 1, y: 0, filter: "blur(0px)", pointerEvents: "auto", duration: 0.55, ease: "power2.out" },
+          { opacity: 1, y: 0, filter: "blur(0px)", pointerEvents: "auto", duration: 0.85, ease: "power2.out" },
         );
       }
       if (curMedia) {
@@ -121,8 +121,8 @@ export function ScrollExperience() {
           opacity: 0,
           scale: 1.08,
           filter: "blur(8px)",
-          duration: 0.65,
-          ease: "power1.inOut",
+          duration: 0.95,
+          ease: "power2.inOut",
         });
       }
       if (nextMedia) {
@@ -131,14 +131,14 @@ export function ScrollExperience() {
         gsap.fromTo(
           nextMedia,
           { opacity: 0, scale: 1.06, filter: "blur(6px)" },
-          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.65, ease: "power1.out" },
+          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.95, ease: "power2.out" },
         );
       }
 
       clearTimeout(lockTimer);
       lockTimer = setTimeout(() => {
         isAnimating = false;
-      }, 650);
+      }, 1050);
     };
 
     applyStageImmediate(0);
@@ -146,7 +146,7 @@ export function ScrollExperience() {
     const st = ScrollTrigger.create({
       trigger: sectionRef.current,
       start: "top top",
-      end: isCompact ? "+=100%" : "+=120%",
+      end: isCompact ? "+=180%" : "+=180%",
       pin: true,
       anticipatePin: 1,
       onEnter: () => {
@@ -166,7 +166,7 @@ export function ScrollExperience() {
     });
 
     const onWheel = (e: WheelEvent) => {
-      if (!isPinned || Math.abs(e.deltaY) < 6) return;
+      if (!isPinned || Math.abs(e.deltaY) < 16) return;
       const goingDown = e.deltaY > 0;
       if (goingDown && currentStage < total - 1) {
         e.preventDefault();
@@ -189,25 +189,21 @@ export function ScrollExperience() {
     const onTouchMove = (e: TouchEvent) => {
       if (!isPinned || !e.touches[0]) return;
       const deltaY = touchStartY - e.touches[0].clientY;
-      if (Math.abs(deltaY) < 12) return;
       const goingDown = deltaY > 0;
+      const canStep =
+        (goingDown && currentStage < total - 1) ||
+        (!goingDown && currentStage > 0);
+      if (canStep || isAnimating) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      if (Math.abs(deltaY) < 42 || isAnimating) return;
       if (goingDown && currentStage < total - 1) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (!isAnimating) {
-          touchStartY = e.touches[0].clientY;
-          goToStage(currentStage + 1);
-        }
+        touchStartY = e.touches[0].clientY;
+        goToStage(currentStage + 1);
       } else if (!goingDown && currentStage > 0) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (!isAnimating) {
-          touchStartY = e.touches[0].clientY;
-          goToStage(currentStage - 1);
-        }
-      } else if (isAnimating) {
-        e.preventDefault();
-        e.stopPropagation();
+        touchStartY = e.touches[0].clientY;
+        goToStage(currentStage - 1);
       }
     };
 
