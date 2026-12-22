@@ -32,7 +32,7 @@ export function Footer() {
   }, []);
 
   return (
-    <footer ref={footerRef} className="border-t border-border bg-background/88 px-5 py-14 backdrop-blur-md sm:px-8">
+    <footer ref={footerRef} className="border-t border-border bg-background/88 px-5 pt-10 pb-6 backdrop-blur-md sm:px-8 sm:pt-12 sm:pb-8">
       <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1.2fr_0.8fr_1fr]">
         <div data-footer-col="">
           <Link to="/" className="inline-flex items-center gap-3">
@@ -92,7 +92,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto mt-10 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row">
+      <div className="mx-auto mt-6 flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-border/70 pt-4 text-xs text-muted-foreground sm:mt-8 sm:flex-row sm:pt-5">
         <p>© {new Date().getFullYear()} {contact.brand} · VNDMedia Group</p>
       </div>
     </footer>
