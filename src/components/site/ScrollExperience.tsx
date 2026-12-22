@@ -43,122 +43,184 @@ export function ScrollExperience() {
     ScrollTrigger.config({ ignoreMobileResize: true });
 
     const total = growthStorySlides.length;
+    let currentStage = 0;
+    let isPinned = false;
+    let isAnimating = false;
+    let lockTimer: ReturnType<typeof setTimeout> | undefined;
+    let touchStartY = 0;
 
-    const ctx = gsap.context(() => {
-      const textSlides = textSlideRefs.current.filter(Boolean) as HTMLDivElement[];
-      const mediaSlides = mediaSlideRefs.current.filter(Boolean) as HTMLDivElement[];
+    const textSlides = textSlideRefs.current.filter(Boolean) as HTMLDivElement[];
+    const mediaSlides = mediaSlideRefs.current.filter(Boolean) as HTMLDivElement[];
 
-      textSlides.forEach((el, idx) => {
-        gsap.set(el, {
-          opacity: idx === 0 ? 1 : 0,
-          y: idx === 0 ? 0 : 18,
-          filter: idx === 0 ? "blur(0px)" : "blur(4px)",
-          pointerEvents: idx === 0 ? "auto" : "none",
-        });
-      });
-
-      mediaSlides.forEach((el, idx) => {
-        gsap.set(el, {
-          opacity: idx === 0 ? 1 : 0,
-          scale: idx === 0 ? 1 : 1.06,
-          filter: idx === 0 ? "blur(0px)" : "blur(8px)",
-          zIndex: idx === 0 ? 2 : 1,
-        });
-      });
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: isCompact ? "+=280%" : "+=340%",
-          pin: true,
-          scrub: 0.35,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            const p = self.progress;
-            if (progressBarRef.current) {
-              progressBarRef.current.style.transform = `scaleX(${Math.max(1 / total, p)})`;
-            }
-            const idx = Math.min(total - 1, Math.floor(p * total));
-            setActiveStage((prev) => (prev !== idx ? idx : prev));
-          },
-        },
-      });
-
-      for (let i = 0; i < total - 1; i++) {
-        const curText = textSlides[i];
-        const nextText = textSlides[i + 1];
-        const curMedia = mediaSlides[i];
-        const nextMedia = mediaSlides[i + 1];
-        if (!curText || !nextText || !curMedia || !nextMedia) continue;
-
-        const pos = i;
-
-        tl.to(
-          curText,
-          {
-            opacity: 0,
-            y: -18,
-            filter: "blur(4px)",
-            pointerEvents: "none",
-            duration: 0.45,
-            ease: "power2.inOut",
-          },
-          pos + 0.4,
-        )
-          .fromTo(
-            nextText,
-            {
-              opacity: 0,
-              y: 18,
-              filter: "blur(4px)",
-              pointerEvents: "none",
-            },
-            {
-              opacity: 1,
-              y: 0,
-              filter: "blur(0px)",
-              pointerEvents: "auto",
-              duration: 0.5,
-              ease: "power2.out",
-            },
-            pos + 0.55,
-          )
-          .to(
-            curMedia,
-            {
-              opacity: 0,
-              scale: 1.08,
-              filter: "blur(8px)",
-              zIndex: 1,
-              duration: 0.65,
-              ease: "power1.inOut",
-            },
-            pos + 0.35,
-          )
-          .fromTo(
-            nextMedia,
-            {
-              opacity: 0,
-              scale: 1.06,
-              filter: "blur(6px)",
-              zIndex: 2,
-            },
-            {
-              opacity: 1,
-              scale: 1,
-              filter: "blur(0px)",
-              zIndex: 2,
-              duration: 0.65,
-              ease: "power1.out",
-            },
-            pos + 0.35,
-          );
+    const applyStageImmediate = (targetIdx: number) => {
+      currentStage = targetIdx;
+      setActiveStage(targetIdx);
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${(targetIdx + 1) / total})`;
       }
-    }, sectionRef);
+      textSlides.forEach((el, idx) => {
+        gsap.killTweensOf(el);
+        gsap.set(el, {
+          opacity: idx === targetIdx ? 1 : 0,
+          y: idx === targetIdx ? 0 : idx < targetIdx ? -18 : 18,
+          filter: idx === targetIdx ? "blur(0px)" : "blur(4px)",
+          pointerEvents: idx === targetIdx ? "auto" : "none",
+        });
+      });
+      mediaSlides.forEach((el, idx) => {
+        gsap.killTweensOf(el);
+        gsap.set(el, {
+          opacity: idx === targetIdx ? 1 : 0,
+          scale: idx === targetIdx ? 1 : 1.06,
+          filter: idx === targetIdx ? "blur(0px)" : "blur(8px)",
+          zIndex: idx === targetIdx ? 2 : 1,
+        });
+      });
+    };
+
+    const goToStage = (nextIdx: number) => {
+      if (nextIdx < 0 || nextIdx >= total || nextIdx === currentStage) return;
+      const prevIdx = currentStage;
+      const forward = nextIdx > prevIdx;
+      currentStage = nextIdx;
+      isAnimating = true;
+      setActiveStage(nextIdx);
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${(nextIdx + 1) / total})`;
+      }
+
+      const curText = textSlides[prevIdx];
+      const nextText = textSlides[nextIdx];
+      const curMedia = mediaSlides[prevIdx];
+      const nextMedia = mediaSlides[nextIdx];
+
+      if (curText) {
+        gsap.killTweensOf(curText);
+        gsap.to(curText, {
+          opacity: 0,
+          y: forward ? -18 : 18,
+          filter: "blur(4px)",
+          pointerEvents: "none",
+          duration: 0.45,
+          ease: "power2.inOut",
+        });
+      }
+      if (nextText) {
+        gsap.killTweensOf(nextText);
+        gsap.fromTo(
+          nextText,
+          { opacity: 0, y: forward ? 18 : -18, filter: "blur(4px)", pointerEvents: "none" },
+          { opacity: 1, y: 0, filter: "blur(0px)", pointerEvents: "auto", duration: 0.55, ease: "power2.out" },
+        );
+      }
+      if (curMedia) {
+        gsap.killTweensOf(curMedia);
+        gsap.set(curMedia, { zIndex: 1 });
+        gsap.to(curMedia, {
+          opacity: 0,
+          scale: 1.08,
+          filter: "blur(8px)",
+          duration: 0.65,
+          ease: "power1.inOut",
+        });
+      }
+      if (nextMedia) {
+        gsap.killTweensOf(nextMedia);
+        gsap.set(nextMedia, { zIndex: 2 });
+        gsap.fromTo(
+          nextMedia,
+          { opacity: 0, scale: 1.06, filter: "blur(6px)" },
+          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.65, ease: "power1.out" },
+        );
+      }
+
+      clearTimeout(lockTimer);
+      lockTimer = setTimeout(() => {
+        isAnimating = false;
+      }, 650);
+    };
+
+    applyStageImmediate(0);
+
+    const st = ScrollTrigger.create({
+      trigger: sectionRef.current,
+      start: "top top",
+      end: isCompact ? "+=100%" : "+=120%",
+      pin: true,
+      anticipatePin: 1,
+      onEnter: () => {
+        isPinned = true;
+        applyStageImmediate(0);
+      },
+      onEnterBack: () => {
+        isPinned = true;
+        applyStageImmediate(total - 1);
+      },
+      onLeave: () => {
+        isPinned = false;
+      },
+      onLeaveBack: () => {
+        isPinned = false;
+      },
+    });
+
+    const onWheel = (e: WheelEvent) => {
+      if (!isPinned || Math.abs(e.deltaY) < 6) return;
+      const goingDown = e.deltaY > 0;
+      if (goingDown && currentStage < total - 1) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isAnimating) goToStage(currentStage + 1);
+      } else if (!goingDown && currentStage > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isAnimating) goToStage(currentStage - 1);
+      } else if (isAnimating) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches[0]) touchStartY = e.touches[0].clientY;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!isPinned || !e.touches[0]) return;
+      const deltaY = touchStartY - e.touches[0].clientY;
+      if (Math.abs(deltaY) < 12) return;
+      const goingDown = deltaY > 0;
+      if (goingDown && currentStage < total - 1) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isAnimating) {
+          touchStartY = e.touches[0].clientY;
+          goToStage(currentStage + 1);
+        }
+      } else if (!goingDown && currentStage > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isAnimating) {
+          touchStartY = e.touches[0].clientY;
+          goToStage(currentStage - 1);
+        }
+      } else if (isAnimating) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true, capture: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false, capture: true });
 
     return () => {
-      ctx.revert();
+      clearTimeout(lockTimer);
+      window.removeEventListener("wheel", onWheel, { capture: true });
+      window.removeEventListener("touchstart", onTouchStart, { capture: true });
+      window.removeEventListener("touchmove", onTouchMove, { capture: true });
+      st.kill();
     };
   }, [mounted, reducedMotion, isCompact]);
 
