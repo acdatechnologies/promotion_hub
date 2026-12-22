@@ -301,6 +301,20 @@
   to { transform: translateY(0) scale(1); }
 }
 
+@keyframes marquee-ltr {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.marquee-ltr {
+  animation: marquee-ltr 34s linear infinite;
+  will-change: transform;
+}
+
+.marquee-ltr:hover {
+  animation-play-state: paused;
+}
+
 .bg-card {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
