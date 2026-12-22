@@ -82,25 +82,145 @@ export const packages: GrowthPackage[] = [
 ];
 
 export const aboutContent = {
-  eyebrow: "About Promotion Hub",
-  lead: "Promotion Hub is a full-service social media and video marketing partner from VNDMedia Group in Anna Nagar, Palani. We help local and growing businesses turn everyday expertise into scroll-stopping content that builds trust and brings real customer enquiries.",
-  detail:
-    "Instead of juggling freelancers for shoots, edits, captions and posting, our team handles your entire monthly pipeline—from content planning and script writing to studio-grade video production, scheduled publishing and clear performance reporting.",
-  pillars: [
-    {
-      label: "End-to-End Production",
-      description: "Scripting, filming, editing and account handling under one roof.",
-    },
-    {
-      label: "Consistent Cadence",
-      description: "Planned monthly calendars delivering 8 to 24 videos like clockwork.",
-    },
-    {
-      label: "Measurable Growth",
-      description: "Focused on local reach, WhatsApp leads and monthly analytics.",
-    },
+  eyebrow: "About Us",
+  headline: "Making Businesses Discoverable Through Content.",
+  paragraphs: [
+    "Promotion Hub is an organic social media marketing brand under VND Media Group, dedicated to helping businesses build their digital presence through creative content, strategic social media management and meaningful brand promotions.",
+    "We believe every business has a story worth sharing and every brand deserves to be discovered.",
+    "Our team combines creativity, content production, social media expertise and promotional strategies to help businesses showcase their products, connect with audiences and build a recognisable brand identity.",
+    "From local businesses and emerging brands to established enterprises, we create content-led social media experiences that bring brands closer to their customers.",
   ],
+  story: {
+    eyebrow: "Our Story",
+    headline: "Every Business Has a Story. We Help Tell It.",
+    paragraphs: [
+      "Many businesses offer excellent products and services but struggle to communicate their value to the right audience.",
+      "We saw an opportunity to change that.",
+      "As part of VND Media Group, Promotion Hub was established to bring professional content production and organic social media marketing closer to businesses.",
+      "Through creative storytelling, consistent content, brand promotions and influencer collaborations, we help businesses transform their social media presence into a valuable business asset. Our journey is driven by one purpose: helping businesses get noticed through the power of content.",
+    ],
+  },
+  philosophy: {
+    eyebrow: "Our Philosophy",
+    headline: "Content Is More Than Just Posting.",
+    points: [
+      "We believe social media is about building relationships, creating conversations and making brands memorable.",
+      "Our focus is on authentic storytelling, valuable content and consistent communication.",
+      "We prioritise organic visibility and genuine audience engagement over artificial reach.",
+      "Every brand has a different story. Our responsibility is to communicate it creatively.",
+    ],
+  },
+  vision:
+    "To become a trusted social media marketing partner for businesses by transforming how brands communicate, connect and grow through organic content.",
+  mission: [
+    "To empower businesses through creative content production, consistent social media management, organic growth strategies and meaningful brand promotions.",
+    "We aim to make professional social media marketing accessible to businesses of every scale.",
+  ],
+  group: {
+    eyebrow: "Part of VND Media Group",
+    tagline: "One Group. Multiple Capabilities. A Shared Vision.",
+    paragraphs: [
+      "Promotion Hub operates as the social media marketing division of VND Media Group.",
+      "VND Media Group is a diversified business organisation operating across Media, Marketing, Technology and Healthcare.",
+      "Within this ecosystem, Promotion Hub specialises in creative content, organic social media marketing, brand promotions and influencer collaborations.",
+      "Together, we work towards building innovative brands, delivering impactful solutions and creating opportunities for business growth.",
+    ],
+  },
 } as const;
+
+export const servicesList = [
+  {
+    title: "Content Production",
+    items: [
+      "Promotional Reels",
+      "Business Introduction Videos",
+      "Product Showcase Videos",
+      "Brand Storytelling",
+      "Customer Experience Videos",
+      "Creative Video Production",
+    ],
+  },
+  {
+    title: "Social Media Management",
+    items: [
+      "Instagram Management",
+      "Facebook Management",
+      "YouTube Management",
+      "Content Calendar Planning",
+      "Content Publishing",
+      "Community Engagement",
+      "Profile Optimisation",
+    ],
+  },
+  {
+    title: "Creative Design",
+    items: [
+      "Social Media Posters",
+      "Promotional Creatives",
+      "Product Graphics",
+      "Festival & Seasonal Designs",
+      "Brand Communication",
+      "Campaign Visuals",
+    ],
+  },
+  {
+    title: "Brand Promotions",
+    items: [
+      "Local Business Promotions",
+      "Product Promotions",
+      "Collaborative Promotions",
+      "Business Introduction Campaigns",
+      "Brand Awareness Campaigns",
+      "Promotional Video Campaigns",
+    ],
+  },
+  {
+    title: "Influencer Marketing",
+    items: [
+      "Influencer Identification",
+      "Creator Collaborations",
+      "Local Influencer Campaigns",
+      "Product Reviews",
+      "Brand Collaborations",
+      "Campaign Coordination",
+    ],
+  },
+  {
+    title: "Organic Social Media Growth",
+    items: [
+      "Organic Content Strategy",
+      "Audience Development",
+      "Engagement Improvement",
+      "Trend-Based Content",
+      "Platform-Specific Strategies",
+      "Community Building",
+      "Performance Analysis",
+    ],
+  },
+  {
+    title: "Personal & Business Branding",
+    items: [
+      "Founder Branding",
+      "Professional Branding",
+      "Business Owner Videos",
+      "Expert Positioning",
+      "Personal Brand Content",
+      "Authority Building",
+    ],
+  },
+] as const;
+
+export const whyPromotionHub = [
+  "Content-first marketing approach.",
+  "Dedicated creative and production team.",
+  "Professional video production.",
+  "Consistent social media management.",
+  "Organic audience development.",
+  "Influencer and creator collaborations.",
+  "Local business promotion expertise.",
+  "Platform-specific content strategies.",
+  "Business-focused storytelling.",
+] as const;
 
 export const formatRupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 
@@ -142,31 +262,41 @@ export const homeHighlights = [
 export const processSteps = [
   {
     step: "01",
-    title: "Plan",
-    subtitle: "Monthly Content Calendar & Scripts",
-    description:
-      "Before each month starts, we lock in your campaign themes, trending hooks, offers and Tamil/English scripts tailored to your customers.",
+    title: "Understand",
+    subtitle: "Discovery & Objectives",
+    description: "We understand your business, products, services, audience and objectives.",
   },
   {
     step: "02",
-    title: "Create",
-    subtitle: "On-Site Production & Crisp Editing",
-    description:
-      "Our crew visits on agreed shoot days with pro lighting and audio, then edits with clean cuts, captions, color grading and 2 revision rounds.",
+    title: "Plan",
+    subtitle: "Content Strategy",
+    description: "We develop a content strategy based on your business identity and audience interests.",
   },
   {
     step: "03",
-    title: "Publish",
-    subtitle: "Scheduled Posting & Automation",
-    description:
-      "Approved reels go live right on schedule across Instagram, Facebook, YouTube Shorts and WhatsApp—backed by comment automation.",
+    title: "Create",
+    subtitle: "Videos, Designs & Campaigns",
+    description: "Our creative team produces engaging videos, designs and promotional content.",
   },
   {
     step: "04",
-    title: "Measure",
-    subtitle: "Monthly Performance Report",
+    title: "Publish",
+    subtitle: "Consistent Presence",
+    description: "We maintain a consistent social media presence across relevant platforms.",
+  },
+  {
+    step: "05",
+    title: "Connect",
+    subtitle: "Community & Creators",
     description:
-      "Every month closes with a clear report on reach, engagement and lead trends so next month's content performs even stronger.",
+      "We build audience connections through organic content, community engagement and influencer collaborations.",
+  },
+  {
+    step: "06",
+    title: "Grow",
+    subtitle: "Insights & Improvement",
+    description:
+      "We analyse content performance and audience response to continuously improve your social media presence.",
   },
 ] as const;
 
@@ -362,10 +492,10 @@ export const workReels = [
   {
     id: "DfMzmw7xt7W",
     handle: "@promotionhub.inc",
-    title: "STUDIO '07 · THEATRE COMMERCIAL",
+    title: "STUDIO '07 · PALANI",
     description:
-      "Widescreen theatre commercial showcasing Studio '07 Signature Lounge's luxury grooming, hair styling, and bridal studio in Palani.",
-    tags: ["THEATRE COMMERCIAL", "LANDSCAPE"],
+      "Widescreen cinema ad showcasing Studio '07 Signature Lounge's luxury grooming, hair styling, and bridal studio in Palani.",
+    tags: ["CINEMA AD", "LANDSCAPE"],
     category: "Cinema Screen Ad",
     videoSrc: "/videos/reel-08-theatre.mp4",
     url: "https://www.instagram.com/reel/DfMzmw7xt7W/?avpt=OW8zNW90ZWRtZ2wz",
