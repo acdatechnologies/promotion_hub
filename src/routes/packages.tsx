@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/site/shared";
 
 const title = "Growth Packages — Promotion Hub";
 const description =
-  "Monthly social media and video production packages starting at ₹20,000/month—Bronze, Silver, Gold, Diamond and Platinum.";
+  "Monthly social media and video production packages—Bronze, Silver, Gold, Diamond and Platinum. Request a custom quote for your business.";
 
 export const Route = createFileRoute("/packages")({
   head: () => ({

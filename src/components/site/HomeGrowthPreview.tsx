@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Star } from "lucide-react";
 
-import { formatRupees, packages } from "@/lib/site-data";
+import { packages } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
 import { PillRouterLink, SectionHeading, pillClass } from "./shared";
 
@@ -37,11 +37,7 @@ export function HomeGrowthPreview() {
 
               <div>
                 <p className="text-xs font-bold tracking-[0.22em] text-amber uppercase">{pkg.name}</p>
-                <p className="mt-4 flex items-baseline gap-1.5">
-                  <span className="text-4xl font-extrabold tracking-tight">{formatRupees(pkg.price)}</span>
-                  <span className="text-sm text-muted-foreground">/month</span>
-                </p>
-                <p className="mt-2 text-sm font-semibold text-foreground/80">
+                <p className="mt-4 text-sm font-semibold text-foreground/80">
                   {pkg.videosPerMonth} videos/month · {pkg.videosPerWeek} videos/week
                 </p>
 
@@ -62,7 +58,7 @@ export function HomeGrowthPreview() {
                 search={{ package: pkg.name }}
                 className={pillClass(pkg.featured ? "ink" : "outline", "btn-sheen mt-7 w-full")}
               >
-                Choose {pkg.name}
+                Get Quote
               </Link>
             </li>
           ))}

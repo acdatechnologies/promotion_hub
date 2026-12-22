@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
 
 import { ensureGsap, gsap, prefersReducedMotion } from "@/lib/gsap-motion";
-import { formatRupees, packages } from "@/lib/site-data";
+import { packages } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
 import { SplitWords, useSectionMotion } from "./MotionPrimitives";
 import { PillRouterLink, SectionHeading } from "./shared";
@@ -94,23 +94,9 @@ export function HomePackagesPreview() {
                     ) : null}
                   </div>
 
-                  <p className="mt-4 flex items-baseline gap-1.5">
-                    <span className="text-4xl font-extrabold tracking-tight">
-                      {formatRupees(pkg.price)}
-                    </span>
-                    <span
-                      className={cn(
-                        "text-sm font-medium",
-                        isPopular ? "text-background/70" : "text-muted-foreground",
-                      )}
-                    >
-                      / month
-                    </span>
-                  </p>
-
                   <p
                     className={cn(
-                      "mt-2 text-sm font-semibold",
+                      "mt-4 text-sm font-semibold",
                       isPopular ? "text-primary" : "text-amber",
                     )}
                   >
@@ -141,7 +127,7 @@ export function HomePackagesPreview() {
                   variant={isPopular ? "sun" : "ink"}
                   className="btn-sheen mt-8 w-full justify-center px-6 py-3.5 text-sm"
                 >
-                  Choose {pkg.name} <ArrowUpRight className="size-4" />
+                  Get Quote <ArrowUpRight className="size-4" />
                 </PillRouterLink>
               </li>
             );

@@ -16,7 +16,7 @@ import { WhyUs } from "@/components/site/WhyUs";
 
 const title = "Promotion Hub — Your Neighborhood Social Media Partner";
 const description =
-  "Video production, content planning and social media management for local businesses. Growth packages from ₹20,000/month.";
+  "Video production, content planning and social media management for local businesses. Request a custom quote for your monthly growth package.";
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).

@@ -251,9 +251,9 @@ export const homeHighlights = [
   },
   {
     eyebrow: "Packages",
-    title: "Plans from ₹20,000/mo",
+    title: "5 Growth Packages",
     description:
-      "Five transparent monthly packages delivering 8 to 24 videos per month with zero hidden agency fees.",
+      "Five structured monthly packages delivering 8 to 24 videos per month—request a custom quote for your business.",
     to: "/packages",
     cta: "Compare Packages",
   },
