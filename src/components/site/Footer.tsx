@@ -43,7 +43,7 @@ export function Footer() {
           </Link>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
             {contact.tagline}. Full-service video production, content planning, and social media
-            management from VNDMedia Group.
+            management from VND Media Group.
           </p>
         </div>
 
@@ -93,7 +93,7 @@ export function Footer() {
       </div>
 
       <div className="mx-auto mt-6 flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-border/70 pt-4 text-xs text-muted-foreground sm:mt-8 sm:flex-row sm:pt-5">
-        <p>© {new Date().getFullYear()} {contact.brand} · VNDMedia Group</p>
+        <p>© {new Date().getFullYear()} {contact.brand} · VND Media Group</p>
       </div>
     </footer>
   );

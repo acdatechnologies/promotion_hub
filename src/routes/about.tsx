@@ -9,7 +9,7 @@ import { WhyUs } from "@/components/site/WhyUs";
 
 const title = "About Us — Promotion Hub";
 const description =
-  "Meet Promotion Hub by VNDMedia Group in Anna Nagar, Palani—your dedicated video production and social media marketing partner.";
+  "Meet Promotion Hub by VND Media Group in Anna Nagar, Palani—your dedicated video production and social media marketing partner.";
 
 export const Route = createFileRoute("/about")({
   head: () => ({

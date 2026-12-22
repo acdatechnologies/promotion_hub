@@ -2,7 +2,7 @@
 export const contact = {
   brand: "Promotion Hub",
   tagline: "Your Neighborhood Social Media Partner",
-  address: "1st Floor, VNDMedia Group, Anna Nagar, Palani",
+  address: "1st Floor, VND Media Group, Anna Nagar, Palani",
   website: "www.promotionhub.co.in",
   email: "enquiries@promotionhub.co.in",
   phones: ["88255 16550", "88255 08237"],
@@ -229,7 +229,7 @@ export const homeHighlights = [
     eyebrow: "About Us",
     title: "Built for Local Brands",
     description:
-      "From VNDMedia Group in Anna Nagar, Palani—one dedicated team handling strategy, shoots, edits and publishing.",
+      "From VND Media Group in Anna Nagar, Palani—one dedicated team handling strategy, shoots, edits and publishing.",
     to: "/about",
     cta: "Meet Promotion Hub",
   },
@@ -385,7 +385,7 @@ export const homeChallenges = [
     problem: "“Managing separate freelancers is exhausting.”",
     solutionTitle: "One Team Under One Roof",
     solution:
-      "Strategy, script writing, filming, editing, account handling, scheduled publishing, and monthly reports—all handled by VNDMedia Group in Palani.",
+      "Strategy, script writing, filming, editing, account handling, scheduled publishing, and monthly reports—all handled by VND Media Group in Palani.",
   },
 ] as const;
 
