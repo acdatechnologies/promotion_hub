@@ -298,16 +298,6 @@ export const workReels = [
     url: "https://www.instagram.com/reel/DdgskvrxVeO/?avpt=b3VhcXQ1N2U2N2Qy",
   },
   {
-    id: "DPnkgJlEZop",
-    handle: "@promotionhub.inc",
-    title: "BRAND SHOWCASE",
-    description: "Scroll-stopping visual storytelling filmed and edited for high local engagement.",
-    tags: ["CONTENT CREATION", "PRODUCTION"],
-    category: "Brand / Video Production",
-    videoSrc: "/videos/reel-01.mp4",
-    url: "https://www.instagram.com/reel/DPnkgJlEZop/?dmpr=b3MxamVveGo5MDJi",
-  },
-  {
     id: "DhIR_5Jz-WW",
     handle: "@promotionhub.inc",
     title: "PALANI STORY",
@@ -316,6 +306,16 @@ export const workReels = [
     category: "Brand / Local Growth",
     videoSrc: "/videos/reel-02.mp4",
     url: "https://www.instagram.com/reel/DhIR_5Jz-WW/?cnvx=MTQ1dTF2ZzNwYzE2dw==",
+  },
+  {
+    id: "DPnkgJlEZop",
+    handle: "@promotionhub.inc",
+    title: "BRAND SHOWCASE",
+    description: "Scroll-stopping visual storytelling filmed and edited for high local engagement.",
+    tags: ["CONTENT CREATION", "PRODUCTION"],
+    category: "Brand / Video Production",
+    videoSrc: "/videos/reel-01.mp4",
+    url: "https://www.instagram.com/reel/DPnkgJlEZop/?dmpr=b3MxamVveGo5MDJi",
   },
   {
     id: "DhDFX8UzQpG",
