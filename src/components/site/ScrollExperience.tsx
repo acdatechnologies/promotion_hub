@@ -52,7 +52,8 @@ export function ScrollExperience() {
       textSlides.forEach((el, idx) => {
         gsap.set(el, {
           opacity: idx === 0 ? 1 : 0,
-          xPercent: idx === 0 ? 0 : 12,
+          y: idx === 0 ? 0 : 18,
+          filter: idx === 0 ? "blur(0px)" : "blur(4px)",
           pointerEvents: idx === 0 ? "auto" : "none",
         });
       });
@@ -60,8 +61,8 @@ export function ScrollExperience() {
       mediaSlides.forEach((el, idx) => {
         gsap.set(el, {
           opacity: idx === 0 ? 1 : 0,
-          xPercent: idx === 0 ? 0 : 100,
-          scale: idx === 0 ? 1 : 0.94,
+          scale: idx === 0 ? 1 : 1.06,
+          filter: idx === 0 ? "blur(0px)" : "blur(8px)",
           zIndex: idx === 0 ? 2 : 1,
         });
       });
@@ -100,58 +101,61 @@ export function ScrollExperience() {
           curText,
           {
             opacity: 0,
-            xPercent: -10,
+            y: -18,
+            filter: "blur(4px)",
             pointerEvents: "none",
             duration: 0.45,
             ease: "power2.inOut",
           },
-          pos + 0.45,
+          pos + 0.4,
         )
           .fromTo(
             nextText,
             {
               opacity: 0,
-              xPercent: 12,
+              y: 18,
+              filter: "blur(4px)",
               pointerEvents: "none",
             },
             {
               opacity: 1,
-              xPercent: 0,
+              y: 0,
+              filter: "blur(0px)",
               pointerEvents: "auto",
-              duration: 0.45,
+              duration: 0.5,
               ease: "power2.out",
             },
-            pos + 0.65,
+            pos + 0.55,
           )
           .to(
             curMedia,
             {
               opacity: 0,
-              xPercent: -100,
-              scale: 0.94,
+              scale: 1.08,
+              filter: "blur(8px)",
               zIndex: 1,
-              duration: 0.55,
-              ease: "power2.inOut",
+              duration: 0.65,
+              ease: "power1.inOut",
             },
-            pos + 0.45,
+            pos + 0.35,
           )
           .fromTo(
             nextMedia,
             {
-              opacity: 0.25,
-              xPercent: 100,
-              scale: 0.96,
+              opacity: 0,
+              scale: 1.06,
+              filter: "blur(6px)",
               zIndex: 2,
             },
             {
               opacity: 1,
-              xPercent: 0,
               scale: 1,
+              filter: "blur(0px)",
               zIndex: 2,
-              duration: 0.55,
-              ease: "power2.out",
+              duration: 0.65,
+              ease: "power1.out",
             },
-            pos + 0.45,
+            pos + 0.35,
           );
       }
     }, sectionRef);
@@ -237,19 +241,27 @@ export function ScrollExperience() {
             Our 7-Step Growth Story
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="relative flex items-center gap-1.5 sm:gap-2">
+            {/* Subtle connecting thread behind the 7 step pills */}
+            <div
+              className="pointer-events-none absolute inset-x-3 top-1/2 h-px -translate-y-1/2 bg-background/15"
+              aria-hidden="true"
+            />
             {growthStorySlides.map((slide, idx) => {
               const isActive = activeStage === idx;
+              const isPast = idx < activeStage;
               return (
                 <button
                   key={slide.step}
                   type="button"
                   onClick={() => jumpToStep(idx)}
                   aria-label={`Jump to step ${slide.step}: ${slide.label}`}
-                  className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wider transition-all sm:px-3 ${
+                  className={`relative z-10 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wider transition-all sm:px-3 ${
                     isActive
-                      ? "bg-primary text-ink shadow-sm"
-                      : "border border-background/15 bg-background/5 text-background/60 hover:border-primary/50 hover:text-background"
+                      ? "bg-primary text-ink shadow-sm ring-2 ring-primary/30"
+                      : isPast
+                        ? "border border-primary/50 bg-ink text-primary"
+                        : "border border-background/15 bg-ink text-background/60 hover:border-primary/50 hover:text-background"
                   }`}
                 >
                   {slide.step}
@@ -337,7 +349,7 @@ export function ScrollExperience() {
         <div className="relative z-20 px-5 pb-4 sm:px-10 sm:pb-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs font-medium text-background/65 sm:text-sm">
-              Scroll to slide through all 7 stages{" "}
+              Scroll to explore all 7 connected stages{" "}
               <span className="text-primary">
                 ({growthStorySlides[activeStage]?.step} / 0{growthStorySlides.length})
               </span>
