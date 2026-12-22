@@ -44,6 +44,7 @@ export function Contact({
       phone: read("phone"),
       email: read("email"),
       business: read("business"),
+      city: read("city"),
       package: selectedPackage,
       message: read("message"),
       trap: read("company_website"),
@@ -75,7 +76,7 @@ export function Contact({
             <BrandMark className="size-14" />
             <div>
               <h2 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
-                Promotion <span className="serif-accent">Hub</span>
+                Promotion Hub
               </h2>
               <p className="mt-1 text-muted-foreground">{contact.tagline}</p>
             </div>
@@ -148,21 +149,24 @@ export function Contact({
                 <Field id="business" label="Business name (optional)" error={errors["business"]}>
                   <Input id="business" name="business" autoComplete="organization" maxLength={150} className={fieldClass} />
                 </Field>
+                <Field id="city" label="City" error={errors["city"]}>
+                  <Input id="city" name="city" autoComplete="address-level2" maxLength={100} className={fieldClass} aria-invalid={!!errors["city"]} />
+                </Field>
+                <Field id="package" label="Package you're interested in" error={undefined}>
+                  <select
+                    id="package"
+                    name="package"
+                    value={selectedPackage}
+                    onChange={(e) => onPackageChange(e.target.value)}
+                    className="h-12 w-full rounded-xl border border-border bg-background/70 px-4 text-base focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
+                  >
+                    <option value="">Not sure yet</option>
+                    {packages.map((pkg) => (
+                      <option key={pkg.name} value={pkg.name}>{pkg.name}</option>
+                    ))}
+                  </select>
+                </Field>
               </div>
-              <Field id="package" label="Package you're interested in" error={undefined}>
-                <select
-                  id="package"
-                  name="package"
-                  value={selectedPackage}
-                  onChange={(e) => onPackageChange(e.target.value)}
-                  className="h-12 w-full rounded-xl border border-border bg-background/70 px-4 text-base focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
-                >
-                  <option value="">Not sure yet</option>
-                  {packages.map((pkg) => (
-                    <option key={pkg.name} value={pkg.name}>{pkg.name}</option>
-                  ))}
-                </select>
-              </Field>
               <Field id="message" label="Message" error={errors["message"]}>
                 <Textarea id="message" name="message" rows={5} maxLength={2000} className="rounded-xl border-border bg-background/70 px-4 py-3 text-base md:text-base" aria-invalid={!!errors["message"]} />
               </Field>

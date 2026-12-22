@@ -184,9 +184,9 @@ export function Hero() {
             <span className="text-amber">+</span>
             <span>Create</span>
             <span className="text-amber">+</span>
-            <span>Publish</span>
+            <span>Post</span>
             <span className="text-amber">+</span>
-            <span>Measure</span>
+            <span>Grow</span>
           </p>
         </div>
 

@@ -15,7 +15,7 @@ export function Navbar() {
         <Link to="/" className="flex min-w-0 items-center gap-3" onClick={() => setOpen(false)}>
           <BrandMark />
           <span className="truncate text-lg font-extrabold tracking-tight">
-            Promotion <span className="serif-accent text-xl">Hub</span>
+            Promotion Hub
           </span>
         </Link>
 

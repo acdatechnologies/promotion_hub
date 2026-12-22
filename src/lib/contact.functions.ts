@@ -6,7 +6,7 @@ import { contactSchema } from "./contact-schema";
 export const submitContact = createServerFn({ method: "POST" })
   .inputValidator((d) => contactSchema.parse(d))
   .handler(async ({ data }) => {
-    const { name, phone, email, business, message, trap } = data;
+    const { name, phone, email, business, city, message, trap } = data;
     const id = crypto.randomUUID();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("contact_submissions").insert({
@@ -16,7 +16,7 @@ export const submitContact = createServerFn({ method: "POST" })
       email: email || null,
       business: business || null,
       package: data.package || null,
-      message,
+      message: city ? `City: ${city}\n\n${message}` : message,
     });
     if (error) {
       console.error("contact insert failed", error.message);
@@ -29,6 +29,7 @@ export const submitContact = createServerFn({ method: "POST" })
       `Phone: ${phone}`,
       `Email: ${email || "-"}`,
       `Business: ${business || "-"}`,
+      `City: ${city || "-"}`,
       `Package: ${data.package || "-"}`,
       "",
       message,

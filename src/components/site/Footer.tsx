@@ -38,7 +38,7 @@ export function Footer() {
           <Link to="/" className="inline-flex items-center gap-3">
             <BrandMark className="size-10" />
             <span className="text-lg font-extrabold tracking-tight">
-              Promotion <span className="serif-accent text-xl">Hub</span>
+              Promotion Hub
             </span>
           </Link>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">

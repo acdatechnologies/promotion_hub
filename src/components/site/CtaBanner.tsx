@@ -5,7 +5,7 @@ import { ensureGsap, gsap, prefersReducedMotion } from "@/lib/gsap-motion";
 import { SplitWords } from "./MotionPrimitives";
 import { PillRouterLink, Sparkle } from "./shared";
 
-const steps = ["Plan", "Create", "Publish", "Measure"];
+const steps = ["Plan", "Create", "Post", "Grow"];
 
 export function CtaBanner() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -125,7 +125,8 @@ export function CtaBanner() {
         />
 
         <h2 className="mx-auto max-w-4xl text-4xl leading-[1.02] font-extrabold tracking-tight sm:text-7xl lg:text-8xl">
-          <SplitWords text="Let's Grow" />{" "}
+          <SplitWords text="Let's Grow" />
+          <br />
           <span className="serif-accent">
             <SplitWords text="Your Business." />
           </span>
