@@ -1,31 +1,25 @@
-import { useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { Play, Volume2, VolumeX } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-const LOGO_ARROW_PATH =
-  "M 8 73 C 28 69 42 58 47 46 L 39 44 C 35 43 35 38 39 37 L 76 29 C 80 28 83 31 83 35 L 84 68 C 84 73 79 74 76 71 L 70 64 C 68 62 65 63 63 66 C 52 80 34 86 12 84 Z";
-
 export function BrandMark({ className }: { className?: string }) {
-  const clipId = useId();
   return (
     <span
-      className={cn("inline-flex size-10 shrink-0 items-center justify-center rounded-full shadow-icon", className)}
+      className={cn(
+        "inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-icon",
+        className,
+      )}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 100 100" className="size-full">
-        <defs>
-          <clipPath id={clipId}>
-            <circle cx="50" cy="50" r="46.2" />
-          </clipPath>
-        </defs>
-        <circle cx="50" cy="50" r="47" fill="#FCE000" stroke="#D6B200" strokeWidth="1.6" />
-        <g clipPath={`url(#${clipId})`}>
-          <path d={LOGO_ARROW_PATH} fill="#4D4D4D" transform="translate(2.3, 2.2)" />
-          <path d={LOGO_ARROW_PATH} fill="#FFFFFF" />
-        </g>
-      </svg>
+      <img
+        src="/images/logo.jpg"
+        alt=""
+        width={120}
+        height={120}
+        className="size-full rounded-full object-cover"
+      />
     </span>
   );
 }
