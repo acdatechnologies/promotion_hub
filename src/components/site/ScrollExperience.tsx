@@ -1,51 +1,25 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Sparkles } from "lucide-react";
 
-import { processSteps } from "@/lib/site-data";
+import { growthStorySlides } from "@/lib/site-data";
 import { PillRouterLink } from "./shared";
-
-const LazyScroll3DScene = lazy(() =>
-  import("./Scroll3DScene").then((mod) => ({ default: mod.Scroll3DScene })),
-);
-
-const stageCaptions = [
-  { badge: "Scene 01 · Blueprint", accent: "Strategy" },
-  { badge: "Scene 02 · Production", accent: "Craft" },
-  { badge: "Scene 03 · Distribution", accent: "Reach" },
-  { badge: "Scene 04 · Analytics", accent: "Growth" },
-] as const;
-
-function hasWebGLSupport(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    const canvas = document.createElement("canvas");
-    return !!(
-      window.WebGLRenderingContext &&
-      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
-    );
-  } catch {
-    return false;
-  }
-}
 
 export function ScrollExperience() {
   const sectionRef = useRef<HTMLElement>(null);
-  const progressRef = useRef(0);
   const progressBarRef = useRef<HTMLDivElement>(null);
-  const stageRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const dotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const textSlideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const mediaSlideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
 
   const [mounted, setMounted] = useState(false);
-  const [webglReady, setWebglReady] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [activeStage, setActiveStage] = useState(0);
 
   useEffect(() => {
     setMounted(true);
-    setWebglReady(hasWebGLSupport());
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(motionQuery.matches);
@@ -69,17 +43,26 @@ export function ScrollExperience() {
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ ignoreMobileResize: true });
 
-    const ctx = gsap.context(() => {
-      const stages = stageRefs.current.filter(Boolean) as HTMLDivElement[];
-      const dots = dotRefs.current.filter(Boolean) as HTMLDivElement[];
+    const total = growthStorySlides.length;
 
-      // Initial state: Stage 0 visible, others hidden below
-      stages.forEach((el, idx) => {
+    const ctx = gsap.context(() => {
+      const textSlides = textSlideRefs.current.filter(Boolean) as HTMLDivElement[];
+      const mediaSlides = mediaSlideRefs.current.filter(Boolean) as HTMLDivElement[];
+
+      textSlides.forEach((el, idx) => {
         gsap.set(el, {
           opacity: idx === 0 ? 1 : 0,
-          y: idx === 0 ? 0 : 40,
-          scale: idx === 0 ? 1 : 0.96,
+          xPercent: idx === 0 ? 0 : 12,
           pointerEvents: idx === 0 ? "auto" : "none",
+        });
+      });
+
+      mediaSlides.forEach((el, idx) => {
+        gsap.set(el, {
+          opacity: idx === 0 ? 1 : 0,
+          xPercent: idx === 0 ? 0 : 100,
+          scale: idx === 0 ? 1 : 0.94,
+          zIndex: idx === 0 ? 2 : 1,
         });
       });
 
@@ -87,98 +70,140 @@ export function ScrollExperience() {
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: isCompact ? "+=180%" : "+=210%",
+          end: isCompact ? "+=280%" : "+=340%",
           pin: true,
-          scrub: 0.25,
+          scrub: 0.35,
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress;
-            progressRef.current = p;
-
             if (progressBarRef.current) {
-              progressBarRef.current.style.transform = `scaleX(${Math.max(0.03, p)})`;
+              progressBarRef.current.style.transform = `scaleX(${Math.max(1 / total, p)})`;
             }
-
-            const idx = Math.min(processSteps.length - 1, Math.floor(p * processSteps.length));
+            const idx = Math.min(total - 1, Math.floor(p * total));
             setActiveStage((prev) => (prev !== idx ? idx : prev));
-
-            dots.forEach((dot, dIdx) => {
-              dot.dataset["active"] = dIdx === idx ? "true" : "false";
-            });
           },
         },
       });
 
-      // Synchronized text/heading transitions across the 4 scenes
-      for (let i = 0; i < stages.length - 1; i++) {
-        const current = stages[i];
-        const next = stages[i + 1];
-        if (!current || !next) continue;
-        const position = i;
+      triggerRef.current = tl.scrollTrigger ?? null;
+
+      for (let i = 0; i < total - 1; i++) {
+        const curText = textSlides[i];
+        const nextText = textSlides[i + 1];
+        const curMedia = mediaSlides[i];
+        const nextMedia = mediaSlides[i + 1];
+        if (!curText || !nextText || !curMedia || !nextMedia) continue;
+
+        const pos = i;
 
         tl.to(
-          current,
+          curText,
           {
             opacity: 0,
-            y: -36,
-            scale: 0.96,
+            xPercent: -10,
             pointerEvents: "none",
             duration: 0.45,
             ease: "power2.inOut",
           },
-          position + 0.55,
-        ).fromTo(
-          next,
-          {
-            opacity: 0,
-            y: 40,
-            scale: 0.96,
-            pointerEvents: "none",
-          },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            pointerEvents: "auto",
-            duration: 0.45,
-            ease: "power2.out",
-          },
-          position + 0.72,
-        );
+          pos + 0.45,
+        )
+          .fromTo(
+            nextText,
+            {
+              opacity: 0,
+              xPercent: 12,
+              pointerEvents: "none",
+            },
+            {
+              opacity: 1,
+              xPercent: 0,
+              pointerEvents: "auto",
+              duration: 0.45,
+              ease: "power2.out",
+            },
+            pos + 0.65,
+          )
+          .to(
+            curMedia,
+            {
+              opacity: 0,
+              xPercent: -100,
+              scale: 0.94,
+              zIndex: 1,
+              duration: 0.55,
+              ease: "power2.inOut",
+            },
+            pos + 0.45,
+          )
+          .fromTo(
+            nextMedia,
+            {
+              opacity: 0.25,
+              xPercent: 100,
+              scale: 0.96,
+              zIndex: 2,
+            },
+            {
+              opacity: 1,
+              xPercent: 0,
+              scale: 1,
+              zIndex: 2,
+              duration: 0.55,
+              ease: "power2.out",
+            },
+            pos + 0.45,
+          );
       }
     }, sectionRef);
 
     return () => {
+      triggerRef.current = null;
       ctx.revert();
     };
   }, [mounted, reducedMotion, isCompact]);
 
+  function jumpToStep(index: number) {
+    const st = triggerRef.current;
+    if (!st) return;
+    const targetProgress = index / Math.max(1, growthStorySlides.length - 1);
+    const targetScroll = st.start + (st.end - st.start) * Math.min(0.99, targetProgress + 0.01);
+    window.scrollTo({ top: targetScroll, behavior: "smooth" });
+  }
+
   if (reducedMotion) {
     return (
-      <section aria-label="Our 4-step growth engine" className="px-5 py-16 sm:px-8 lg:py-24">
-        <div className="mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-ink p-8 text-background shadow-lift sm:p-12">
+      <section aria-label="How Promotion Hub Grows Your Business" className="px-4 py-14 sm:px-8 lg:py-20">
+        <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-ink p-6 text-background shadow-lift sm:rounded-[2.5rem] sm:p-10">
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 rounded-full bg-background/10 px-3.5 py-1.5 text-xs font-semibold tracking-[0.18em] text-primary uppercase">
               <Sparkles className="size-3.5" aria-hidden="true" />
-              How Promotion Hub Works
+              From Invisible to Unstoppable
             </p>
-            <h2 className="mt-5 text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">
-              From First Script to <span className="serif-accent text-primary">Measurable Growth</span>
+            <h2 className="mt-4 text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+              How Your Business <span className="serif-accent text-primary">Grows With Us</span>
             </h2>
           </div>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {processSteps.map((step, i) => (
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {growthStorySlides.map((slide) => (
               <div
-                key={step.step}
-                className="rounded-3xl border border-background/12 bg-background/5 p-6 backdrop-blur-sm"
+                key={slide.step}
+                className="overflow-hidden rounded-3xl border border-background/12 bg-background/5 p-5 backdrop-blur-sm"
               >
-                <span className="text-xs font-bold tracking-[0.2em] text-primary uppercase">
-                  {stageCaptions[i]?.badge}
-                </span>
-                <h3 className="mt-3 text-2xl font-extrabold tracking-tight">{step.title}</h3>
-                <p className="mt-1 text-sm font-semibold text-primary/90">{step.subtitle}</p>
-                <p className="mt-3 text-sm leading-relaxed text-background/75">{step.description}</p>
+                <img
+                  src={slide.image}
+                  alt={slide.imageAlt}
+                  className="aspect-[4/5] w-full rounded-2xl object-cover"
+                />
+                <p className="mt-4 text-xs font-bold tracking-[0.2em] text-primary uppercase">
+                  {slide.step}. {slide.label}
+                </p>
+                <h3 className="mt-2 text-xl font-extrabold tracking-tight">{slide.headline}</h3>
+                <ul className="mt-3 space-y-1.5 text-sm text-background/75">
+                  {slide.lines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
@@ -190,127 +215,150 @@ export function ScrollExperience() {
   return (
     <section
       ref={sectionRef}
-      data-scroll-3d-section=""
-      aria-label="Interactive 3D Growth Engine"
+      data-scroll-story-section=""
+      aria-label="How Promotion Hub Grows Your Business"
       className="relative h-[100svh] w-full overflow-hidden px-3 py-3 sm:px-6 sm:py-5"
     >
       <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[2rem] border border-ink/15 bg-ink text-background shadow-lift sm:rounded-[2.5rem]">
-        {/* Real-time WebGL 3D Canvas */}
-        <div className="absolute inset-0 z-0">
-          {mounted && webglReady ? (
-            <Suspense
-              fallback={
-                <div
-                  className="h-full w-full"
-                  style={{
-                    background:
-                      "radial-gradient(circle at 60% 45%, rgba(250, 204, 21, 0.16), transparent 60%)",
-                  }}
-                />
-              }
-            >
-              <LazyScroll3DScene
-                progressRef={progressRef}
-                isCompact={isCompact}
-                reducedMotion={reducedMotion}
-              />
-            </Suspense>
-          ) : (
-            <div
-              className="h-full w-full"
-              style={{
-                background:
-                  "radial-gradient(circle at 60% 45%, rgba(250, 204, 21, 0.18), transparent 60%)",
-              }}
-            />
-          )}
-          {/* Subtle readability vignette on the left for text contrast */}
-          <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/35 to-transparent sm:from-ink/80 sm:via-ink/25"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-ink/95 via-ink/60 to-transparent sm:h-36 sm:from-ink/80 sm:via-ink/25"
-            aria-hidden="true"
-          />
-        </div>
+        {/* Ambient Studio Glow */}
+        <div
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background:
+              "radial-gradient(circle at 72% 48%, rgba(250, 204, 21, 0.14), transparent 55%), radial-gradient(circle at 18% 82%, rgba(250, 204, 21, 0.08), transparent 45%)",
+          }}
+          aria-hidden="true"
+        />
 
-        {/* Top Bar: Eyebrow + Stage Pills */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 pt-6 sm:px-10 sm:pt-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-background/15 bg-ink/60 px-3.5 py-1.5 text-xs font-semibold tracking-[0.18em] text-primary uppercase backdrop-blur-md">
+        {/* Top Bar: Eyebrow + 7 Interactive Step Pills */}
+        <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-5 pt-4 sm:px-10 sm:pt-7">
+          <div className="inline-flex items-center gap-2 rounded-full border border-background/15 bg-background/5 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-primary uppercase backdrop-blur-md sm:text-xs">
             <span className="size-2 animate-pulse rounded-full bg-primary" />
-            Our 4-Stage Growth Engine
+            Our 7-Step Growth Story
           </div>
 
-          <div className="hidden items-center gap-2 sm:flex" aria-hidden="true">
-            {processSteps.map((s, idx) => (
-              <div
-                key={s.step}
-                ref={(el) => {
-                  dotRefs.current[idx] = el;
-                }}
-                data-active={idx === activeStage ? "true" : "false"}
-                className="flex items-center gap-2 rounded-full border border-background/15 bg-ink/55 px-3 py-1 text-xs font-semibold text-background/60 backdrop-blur-md transition-all duration-300 data-[active=true]:border-primary/60 data-[active=true]:bg-primary/15 data-[active=true]:text-primary"
-              >
-                <span>{s.step}</span>
-                <span>{s.title}</span>
-              </div>
-            ))}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {growthStorySlides.map((slide, idx) => {
+              const isActive = activeStage === idx;
+              return (
+                <button
+                  key={slide.step}
+                  type="button"
+                  onClick={() => jumpToStep(idx)}
+                  aria-label={`Jump to step ${slide.step}: ${slide.label}`}
+                  className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wider transition-all sm:px-3 ${
+                    isActive
+                      ? "bg-primary text-ink shadow-sm"
+                      : "border border-background/15 bg-background/5 text-background/60 hover:border-primary/50 hover:text-background"
+                  }`}
+                >
+                  {slide.step}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Center Stage: Synchronized Scroll Headings & Descriptions */}
-        <div className="relative z-10 mx-auto mt-auto w-full max-w-7xl px-5 pb-3 sm:my-auto sm:px-10 sm:pb-0">
-          <div className="relative min-h-[12.5rem] max-w-xl sm:min-h-[18rem]">
-            {processSteps.map((step, i) => (
+        {/* Main Split Stage: Story Copy (Left) + Sliding 3D Scene Frame (Right) */}
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-4 px-5 py-2 sm:gap-8 sm:px-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+          {/* Left: Sliding Text Panels */}
+          <div className="relative order-2 min-h-[220px] sm:min-h-[260px] lg:order-1 lg:min-h-[340px]">
+            {growthStorySlides.map((slide, idx) => (
               <div
-                key={step.step}
+                key={slide.step}
                 ref={(el) => {
-                  stageRefs.current[i] = el;
+                  textSlideRefs.current[idx] = el;
                 }}
-                className="absolute inset-0 flex flex-col justify-end sm:justify-center"
-                style={{ opacity: i === 0 ? 1 : 0 }}
+                className="absolute inset-0 flex flex-col justify-center"
+                aria-hidden={activeStage !== idx}
               >
-                <p className="text-[11px] font-bold tracking-[0.22em] text-primary uppercase sm:text-sm">
-                  {stageCaptions[i]?.badge}
-                </p>
-                <h2 className="mt-2 text-3xl leading-[1.02] font-extrabold tracking-tight text-background sm:mt-3 sm:text-6xl lg:text-7xl">
-                  {step.title}.{" "}
-                  <span className="serif-accent text-primary">{stageCaptions[i]?.accent}</span>
+                <span className="text-xs font-extrabold tracking-[0.22em] text-primary uppercase sm:text-sm">
+                  {slide.step}. {slide.label}
+                </span>
+
+                <h2 className="mt-2 text-2xl leading-[1.08] font-extrabold tracking-tight text-background sm:mt-3 sm:text-4xl lg:text-5xl">
+                  {slide.headline}
                 </h2>
-                <p className="mt-2 text-sm font-semibold text-background/90 sm:mt-3 sm:text-lg">
-                  {step.subtitle}
-                </p>
-                <p className="mt-2 max-w-md text-xs leading-relaxed text-background/75 sm:mt-3 sm:text-base">
-                  {step.description}
-                </p>
+
+                <ul className="mt-3 space-y-1.5 sm:mt-5 sm:space-y-2.5">
+                  {slide.lines.map((line) => (
+                    <li
+                      key={line}
+                      className="flex items-start gap-2.5 text-sm leading-snug text-background/85 sm:text-base lg:text-lg"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 size-4 shrink-0 text-primary sm:size-5"
+                        aria-hidden="true"
+                      />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
-        </div>
 
-        {/* Bottom Bar: Progress Scrub Rail + CTA */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 pb-6 sm:px-10 sm:pb-8">
-          <div className="flex items-center gap-4">
-            <span className="text-xs font-semibold tracking-widest text-background/65 uppercase">
-              {String(activeStage + 1).padStart(2, "0")} / 04
-            </span>
-            <div className="h-1 w-32 overflow-hidden rounded-full bg-background/15 sm:w-48">
-              <div
-                ref={progressBarRef}
-                className="h-full w-full origin-left rounded-full bg-gradient-to-r from-amber via-primary to-sun-soft"
-                style={{ transform: "scaleX(0.03)" }}
-              />
+          {/* Right: Horizontal Sliding 3D Illustrated Frame */}
+          <div className="relative order-1 mx-auto w-full max-w-[260px] sm:max-w-[330px] lg:order-2 lg:max-w-[430px]">
+            <div className="relative aspect-[4/5] max-h-[36svh] w-full overflow-hidden rounded-[1.5rem] border border-primary/30 bg-black/50 shadow-lift sm:max-h-[42svh] sm:rounded-[2rem] lg:max-h-[64svh]">
+              {growthStorySlides.map((slide, idx) => (
+                <div
+                  key={slide.step}
+                  ref={(el) => {
+                    mediaSlideRefs.current[idx] = el;
+                  }}
+                  className="absolute inset-0 h-full w-full"
+                >
+                  <img
+                    src={slide.image}
+                    alt={slide.imageAlt}
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    className="h-full w-full object-cover object-center"
+                  />
+                  <div
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 via-black/30 to-transparent"
+                    aria-hidden="true"
+                  />
+                  <div className="pointer-events-none absolute right-3.5 bottom-3 left-3.5 flex items-center justify-between text-[11px] font-bold tracking-wider text-white/90 uppercase">
+                    <span className="rounded-full bg-black/55 px-2.5 py-1 backdrop-blur-md">
+                      {slide.step} · {slide.label}
+                    </span>
+                    <span className="text-primary">
+                      {idx + 1} / {growthStorySlides.length}
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
+        </div>
 
-          <PillRouterLink
-            to="/packages"
-            variant="sun"
-            className="btn-sheen px-5 py-2.5 text-xs sm:px-6 sm:py-3 sm:text-sm"
-          >
-            View Growth Packages <ArrowUpRight className="size-4" />
-          </PillRouterLink>
+        {/* Bottom Progress Bar + CTA */}
+        <div className="relative z-20 px-5 pb-4 sm:px-10 sm:pb-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-medium text-background/65 sm:text-sm">
+              Scroll to slide through all 7 stages{" "}
+              <span className="text-primary">
+                ({growthStorySlides[activeStage]?.step} / 0{growthStorySlides.length})
+              </span>
+            </p>
+
+            <PillRouterLink
+              to="/contact"
+              variant="primary"
+              className="btn-sheen px-5 py-2 text-xs sm:px-6 sm:py-2.5 sm:text-sm"
+            >
+              Grow Your Store <ArrowUpRight className="size-4" />
+            </PillRouterLink>
+          </div>
+
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-background/15">
+            <div
+              ref={progressBarRef}
+              className="h-full w-full origin-left rounded-full bg-primary transition-transform duration-150"
+              style={{ transform: "scaleX(0.14)" }}
+            />
+          </div>
         </div>
       </div>
     </section>

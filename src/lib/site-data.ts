@@ -348,3 +348,97 @@ export const workReels = [
     url: "https://www.instagram.com/reel/DPQ__0ICaSe/?cnvx=MTQ5bmRnaWRyZXdwNg==",
   },
 ] as const;
+
+export const growthStorySlides = [
+  {
+    step: "01",
+    label: "YOUR BUSINESS TODAY",
+    headline: "Your Business Has More Potential.",
+    lines: [
+      "You have great products and services.",
+      "You have invested in building your business.",
+      "But your store isn't getting enough attention.",
+      "Your potential customers aren't discovering you.",
+    ],
+    image: "/images/story-01-today.jpg",
+    imageAlt: "Business owner waiting at an empty store counter",
+  },
+  {
+    step: "02",
+    label: "WE STEP IN",
+    headline: "That's Where Our Team Comes In.",
+    lines: [
+      "Our team understands your business.",
+      "We identify what makes you different.",
+      "We plan creative ways to showcase your brand.",
+      "We bring the right people and ideas together.",
+    ],
+    image: "/images/story-02-step-in.jpg",
+    imageAlt: "Promotion Hub creative team arriving at the store",
+  },
+  {
+    step: "03",
+    label: "WE CREATE",
+    headline: "Your Business Becomes Our Content.",
+    lines: [
+      "Our team visits your store.",
+      "We shoot your products and services.",
+      "We capture engaging moments and experiences.",
+      "We turn your business into compelling content.",
+    ],
+    image: "/images/story-03-create.jpg",
+    imageAlt: "Production crew filming products with gimbal camera and studio lighting",
+  },
+  {
+    step: "04",
+    label: "WE PUBLISH",
+    headline: "We Take Your Business Online.",
+    lines: [
+      "Our editors transform footage into videos.",
+      "We create professional, engaging content.",
+      "Our team manages your social media presence.",
+      "Your content goes live across platforms.",
+    ],
+    image: "/images/story-04-publish.jpg",
+    imageAlt: "Editors transforming store footage into engaging vertical reels",
+  },
+  {
+    step: "05",
+    label: "PEOPLE DISCOVER YOU",
+    headline: "Your Business Starts Getting Attention.",
+    lines: [
+      "People discover your videos organically.",
+      "They explore your products and services.",
+      "They engage with and share your content.",
+      "Your brand reaches more potential customers.",
+    ],
+    image: "/images/story-05-discover.jpg",
+    imageAlt: "Local customers discovering and sharing the store reel on their phones",
+  },
+  {
+    step: "06",
+    label: "CUSTOMERS WALK IN",
+    headline: "Online Attention Becomes Store Visits.",
+    lines: [
+      "More people recognise your business.",
+      "More potential customers visit your store.",
+      "They explore what you have to offer.",
+      "Your daily customer walk-ins increase.",
+    ],
+    image: "/images/story-06-walkin.jpg",
+    imageAlt: "Customers walking into the busy store to explore and buy products",
+  },
+  {
+    step: "07",
+    label: "YOUR BUSINESS GROWS",
+    headline: "More Visibility. More Customers. More Sales.",
+    lines: [
+      "Your store becomes more active.",
+      "Your products reach more customers.",
+      "Your sales and business opportunities grow.",
+      "That's the power of the right digital presence.",
+    ],
+    image: "/images/story-07-growth.jpg",
+    imageAlt: "Happy business owner celebrating growth with a busy store and upward arrow",
+  },
+] as const;
