@@ -11,7 +11,6 @@ export function ScrollExperience() {
   const progressBarRef = useRef<HTMLDivElement>(null);
   const textSlideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const mediaSlideRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const triggerRef = useRef<ScrollTrigger | null>(null);
 
   const [mounted, setMounted] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
@@ -86,8 +85,6 @@ export function ScrollExperience() {
         },
       });
 
-      triggerRef.current = tl.scrollTrigger ?? null;
-
       for (let i = 0; i < total - 1; i++) {
         const curText = textSlides[i];
         const nextText = textSlides[i + 1];
@@ -161,18 +158,9 @@ export function ScrollExperience() {
     }, sectionRef);
 
     return () => {
-      triggerRef.current = null;
       ctx.revert();
     };
   }, [mounted, reducedMotion, isCompact]);
-
-  function jumpToStep(index: number) {
-    const st = triggerRef.current;
-    if (!st) return;
-    const targetProgress = index / Math.max(1, growthStorySlides.length - 1);
-    const targetScroll = st.start + (st.end - st.start) * Math.min(0.99, targetProgress + 0.01);
-    window.scrollTo({ top: targetScroll, behavior: "smooth" });
-  }
 
   if (reducedMotion) {
     return (
@@ -234,40 +222,11 @@ export function ScrollExperience() {
           aria-hidden="true"
         />
 
-        {/* Top Bar: Eyebrow + 7 Interactive Step Pills */}
+        {/* Top Bar: Eyebrow */}
         <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-5 pt-4 sm:px-10 sm:pt-7">
           <div className="inline-flex items-center gap-2 rounded-full border border-background/15 bg-background/5 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-primary uppercase backdrop-blur-md sm:text-xs">
             <span className="size-2 animate-pulse rounded-full bg-primary" />
             Our 7-Step Growth Story
-          </div>
-
-          <div className="relative flex items-center gap-1.5 sm:gap-2">
-            {/* Subtle connecting thread behind the 7 step pills */}
-            <div
-              className="pointer-events-none absolute inset-x-3 top-1/2 h-px -translate-y-1/2 bg-background/15"
-              aria-hidden="true"
-            />
-            {growthStorySlides.map((slide, idx) => {
-              const isActive = activeStage === idx;
-              const isPast = idx < activeStage;
-              return (
-                <button
-                  key={slide.step}
-                  type="button"
-                  onClick={() => jumpToStep(idx)}
-                  aria-label={`Jump to step ${slide.step}: ${slide.label}`}
-                  className={`relative z-10 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wider transition-all sm:px-3 ${
-                    isActive
-                      ? "bg-primary text-ink shadow-sm ring-2 ring-primary/30"
-                      : isPast
-                        ? "border border-primary/50 bg-ink text-primary"
-                        : "border border-background/15 bg-ink text-background/60 hover:border-primary/50 hover:text-background"
-                  }`}
-                >
-                  {slide.step}
-                </button>
-              );
-            })}
           </div>
         </div>
 
@@ -347,14 +306,7 @@ export function ScrollExperience() {
 
         {/* Bottom Progress Bar + CTA */}
         <div className="relative z-20 px-5 pb-4 sm:px-10 sm:pb-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs font-medium text-background/65 sm:text-sm">
-              Scroll to explore all 7 connected stages{" "}
-              <span className="text-primary">
-                ({growthStorySlides[activeStage]?.step} / 0{growthStorySlides.length})
-              </span>
-            </p>
-
+          <div className="flex items-center justify-end">
             <PillRouterLink
               to="/contact"
               variant="primary"
