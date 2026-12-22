@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { Industries } from "@/components/site/Industries";
+import { OurWork } from "@/components/site/OurWork";
 import { PageLayout } from "@/components/site/PageLayout";
 import { PageHeader } from "@/components/site/shared";
 
@@ -33,6 +34,7 @@ function IndustriesPage() {
         Built for Every <span className="serif-accent">Local Market</span>
       </PageHeader>
       <Industries />
+      <OurWork />
       <CtaBanner />
     </PageLayout>
   );

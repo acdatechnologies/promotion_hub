@@ -285,3 +285,36 @@ export const homeFormats = [
     description: "Comment automation, Business WhatsApp setup, and Google My Business optimization to capture leads.",
   },
 ] as const;
+
+export const workReels = [
+  {
+    id: "DPnkgJlEZop",
+    title: "Promotion Hub Reel 01",
+    url: "https://www.instagram.com/reel/DPnkgJlEZop/?dmpr=b3MxamVveGo5MDJi",
+  },
+  {
+    id: "DhIR_5Jz-WW",
+    title: "Promotion Hub Reel 02",
+    url: "https://www.instagram.com/reel/DhIR_5Jz-WW/?cnvx=MTQ1dTF2ZzNwYzE2dw==",
+  },
+  {
+    id: "DhDFX8UzQpG",
+    title: "Promotion Hub Reel 03",
+    url: "https://www.instagram.com/reel/DhDFX8UzQpG/?avpt=ZXJxbjFhb2MyYzV5",
+  },
+  {
+    id: "DdgskvrxVeO",
+    title: "Promotion Hub Reel 04",
+    url: "https://www.instagram.com/reel/DdgskvrxVeO/?avpt=b3VhcXQ1N2U2N2Qy",
+  },
+  {
+    id: "DgxZEHSJC-m",
+    title: "Promotion Hub Reel 05",
+    url: "https://www.instagram.com/reel/DgxZEHSJC-m/?hvrq=YTRja25vd3czMGFu",
+  },
+  {
+    id: "DPQ__0ICaSe",
+    title: "Promotion Hub Reel 06",
+    url: "https://www.instagram.com/reel/DPQ__0ICaSe/?cnvx=MTQ5bmRnaWRyZXdwNg==",
+  },
+] as const;
