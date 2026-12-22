@@ -144,19 +144,20 @@ export function Hero() {
             <Eyebrow>Your Neighborhood Social Media Partner</Eyebrow>
           </div>
           <h1
-            className="hero-enter mt-6 text-[2.35rem] leading-[1.02] font-extrabold tracking-tight sm:text-7xl xl:text-[5.5rem]"
+            className="hero-enter mt-6 text-[2.25rem] leading-[1.05] font-extrabold tracking-tight sm:text-6xl xl:text-[4.65rem]"
             style={{ "--delay": "90ms" } as CSSProperties}
           >
-            Make Your <span className="serif-accent">Brand</span>
+            Your <span className="serif-accent">Business</span>
             <br />
             <span className="relative inline-block">
-              <span className="serif-accent relative z-10">Impossible</span>
+              <span className="serif-accent relative z-10">Deserves</span>
               <span
                 className="highlight-sweep absolute inset-x-0 bottom-[0.12em] -z-0 h-[0.32em] rounded-full bg-primary"
                 aria-hidden="true"
               />
-            </span>{" "}
-            to Ignore.
+            </span>
+            <br />
+            To Be the Next Big Thing.
           </h1>
           <p
             className="hero-enter mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground"
