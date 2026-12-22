@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check, Star } from "lucide-react";
 
-import { formatRupees, includedInEvery, packages } from "@/lib/site-data";
+import { includedInEvery, packages } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
 import { SplitWords, useSectionMotion } from "./MotionPrimitives";
 import { SectionHeading, pillClass } from "./shared";
@@ -57,17 +57,13 @@ export function Packages({ onChoose }: { onChoose?: (name: string) => void }) {
               <h3 className="relative z-10 text-sm font-bold tracking-[0.25em] uppercase transition-all duration-300 group-hover:tracking-[0.28em] group-hover:text-amber">
                 {pkg.name}
               </h3>
-              <p className="relative z-10 mt-5 flex origin-left items-baseline gap-1.5 transition-transform duration-300 group-hover:scale-[1.03]">
-                <span className="text-4xl font-extrabold tracking-tight">{formatRupees(pkg.price)}</span>
-                <span className="text-sm text-muted-foreground">/month</span>
-              </p>
               <div className="relative z-10 mt-5 grid grid-cols-2 gap-2 text-center">
                 <p className="rounded-2xl border border-border bg-background/70 px-2 py-3 transition-all duration-300 group-hover:border-gold/70 group-hover:bg-sun-soft/50">
-                  <span className="serif-accent block text-3xl leading-none transition-transform duration-300 group-hover:scale-110">{pkg.videosPerMonth}</span>
+                  <span className="block text-3xl leading-none font-extrabold tracking-tight transition-transform duration-300 group-hover:scale-110">{pkg.videosPerMonth}</span>
                   <span className="mt-1 block text-xs text-muted-foreground">videos/month</span>
                 </p>
                 <p className="rounded-2xl border border-border bg-background/70 px-2 py-3 transition-all duration-300 group-hover:border-gold/70 group-hover:bg-sun-soft/50">
-                  <span className="serif-accent block text-3xl leading-none transition-transform duration-300 group-hover:scale-110">{pkg.videosPerWeek}</span>
+                  <span className="block text-3xl leading-none font-extrabold tracking-tight transition-transform duration-300 group-hover:scale-110">{pkg.videosPerWeek}</span>
                   <span className="mt-1 block text-xs text-muted-foreground">videos/week</span>
                 </p>
               </div>
@@ -93,7 +89,7 @@ export function Packages({ onChoose }: { onChoose?: (name: string) => void }) {
                   ),
                 )}
               >
-                Choose {pkg.name}
+                Get Quote
               </Link>
             </li>
           ))}
