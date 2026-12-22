@@ -109,10 +109,16 @@ export function PageHeader({
     <section className="relative isolate overflow-hidden border-b border-border/60 px-4 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12 lg:pt-20 lg:pb-16">
       <div className="glow pulse-glow -top-24 right-[-10%] -z-10 size-[28rem] opacity-55 sm:size-[34rem]" aria-hidden="true" />
       <div
-        className="spin-slow absolute top-10 right-[6%] -z-10 hidden size-[22rem] rounded-full border border-dashed border-amber/30 lg:block"
+        className="spin-slow pointer-events-none absolute top-6 -right-14 -z-10 size-[14rem] rounded-full border border-dashed border-amber/30 sm:top-8 sm:-right-8 sm:size-[18rem] lg:top-10 lg:right-[6%] lg:size-[22rem]"
         aria-hidden="true"
       >
         <span className="absolute -top-1.5 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-primary shadow-icon" />
+      </div>
+      <div
+        className="spin-reverse-slow pointer-events-none absolute top-14 -right-6 -z-10 size-[9.5rem] rounded-full border border-amber/25 sm:top-16 sm:right-0 sm:size-[12.5rem] lg:top-20 lg:right-[10%] lg:size-[15rem]"
+        aria-hidden="true"
+      >
+        <span className="absolute -bottom-1 left-1/2 size-2 -translate-x-1/2 rounded-full bg-amber" />
       </div>
 
       <div

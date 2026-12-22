@@ -75,6 +75,17 @@ export function CtaBanner() {
           scrub: true,
         },
       });
+
+      // Gentle sonar pulse on the concentric banner rings (desktop & mobile)
+      gsap.to("[data-cta-ring='pulse']", {
+        scale: 1.08,
+        opacity: 0.75,
+        duration: 3.4,
+        repeat: -1,
+        yoyo: true,
+        stagger: 0.8,
+        ease: "sine.inOut",
+      });
     }, sectionRef);
 
     return () => ctx.revert();
@@ -86,10 +97,34 @@ export function CtaBanner() {
         data-cta-card=""
         className="reveal bg-gradient-cta relative isolate mx-auto max-w-7xl overflow-hidden rounded-[2rem] px-5 py-16 text-center shadow-lift sm:rounded-[2.5rem] sm:px-6 sm:py-28 lg:py-32"
       >
-        <div className="absolute -top-40 -left-40 -z-10 size-[30rem] rounded-full border border-ink/15" aria-hidden="true" />
-        <div className="absolute -top-24 -left-24 -z-10 size-[22rem] rounded-full border border-dashed border-ink/15" aria-hidden="true" />
-        <div className="absolute -right-48 -bottom-48 -z-10 size-[36rem] rounded-full border border-ink/15" aria-hidden="true" />
-        <div className="absolute -right-28 -bottom-28 -z-10 size-[24rem] rounded-full border border-ink/10" aria-hidden="true" />
+        <div
+          data-cta-ring="pulse"
+          className="spin-slow pointer-events-none absolute -top-24 -left-24 -z-10 size-[19rem] rounded-full border border-ink/20 sm:-top-40 sm:-left-40 sm:size-[30rem]"
+          aria-hidden="true"
+        >
+          <span className="absolute -bottom-1.5 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-ink/35" />
+        </div>
+        <div
+          data-cta-ring="pulse"
+          className="spin-reverse-slow pointer-events-none absolute -top-14 -left-14 -z-10 size-[14rem] rounded-full border border-dashed border-ink/25 sm:-top-24 sm:-left-24 sm:size-[22rem]"
+          aria-hidden="true"
+        >
+          <span className="absolute top-1/2 -right-1.5 size-2 -translate-y-1/2 rounded-full bg-background/80 shadow-icon" />
+        </div>
+        <div
+          data-cta-ring="pulse"
+          className="spin-slow pointer-events-none absolute -right-28 -bottom-28 -z-10 size-[22rem] rounded-full border border-ink/20 sm:-right-48 sm:-bottom-48 sm:size-[36rem]"
+          aria-hidden="true"
+        >
+          <span className="absolute -top-1.5 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-ink/35" />
+        </div>
+        <div
+          data-cta-ring="pulse"
+          className="spin-reverse-slow pointer-events-none absolute -right-16 -bottom-16 -z-10 size-[15rem] rounded-full border border-dashed border-ink/20 sm:-right-28 sm:-bottom-28 sm:size-[24rem]"
+          aria-hidden="true"
+        >
+          <span className="absolute top-1/2 -left-1.5 size-2 -translate-y-1/2 rounded-full bg-background/80 shadow-icon" />
+        </div>
         <Sparkle className="sparkle-twinkle absolute top-12 right-[22%] size-7 text-background" />
         <Sparkle className="sparkle-twinkle absolute bottom-16 left-[18%] size-5 text-background" />
 

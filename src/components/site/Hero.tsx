@@ -124,14 +124,14 @@ export function Hero() {
       />
       <div
         data-hero-ring=""
-        className="spin-slow absolute top-24 right-[8%] -z-10 hidden size-[34rem] rounded-full border border-amber/30 lg:block"
+        className="spin-slow pointer-events-none absolute top-12 -right-20 -z-10 size-[18rem] rounded-full border border-amber/30 sm:top-20 sm:-right-10 sm:size-[26rem] lg:top-24 lg:right-[8%] lg:size-[34rem]"
         aria-hidden="true"
       >
         <span className="absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rounded-full bg-primary shadow-icon" />
       </div>
       <div
         data-hero-ring=""
-        className="spin-reverse-slow absolute top-40 right-[14%] -z-10 hidden size-[22rem] rounded-full border border-dashed border-amber/35 lg:block"
+        className="spin-reverse-slow pointer-events-none absolute top-24 -right-8 -z-10 size-[12rem] rounded-full border border-dashed border-amber/35 sm:top-32 sm:right-2 sm:size-[18rem] lg:top-40 lg:right-[14%] lg:size-[22rem]"
         aria-hidden="true"
       >
         <span className="absolute -bottom-1.5 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-amber" />
