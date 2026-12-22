@@ -195,17 +195,15 @@ export function PageHeader({
           </div>
         ) : image ? (
           <div
-            className="hero-enter relative mx-auto w-40 sm:w-52 lg:w-64"
+            className="hero-enter relative mx-auto w-full max-w-[360px] sm:max-w-[460px] lg:max-w-none"
             style={{ "--delay": "160ms" } as CSSProperties}
           >
             <Sparkle className="sparkle-twinkle absolute -top-2 -right-2 z-10 size-5 text-amber" />
             <img
               src={image}
               alt={imageAlt}
-              width={512}
-              height={512}
               fetchPriority="high"
-              className="float-slow aspect-square w-full mix-blend-multiply"
+              className="float-slow h-auto w-full mix-blend-multiply"
             />
           </div>
         ) : null}
