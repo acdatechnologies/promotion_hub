@@ -7,9 +7,10 @@ import { ProcessSteps } from "@/components/site/ProcessSteps";
 import { PageHeader } from "@/components/site/shared";
 import { WhyUs } from "@/components/site/WhyUs";
 
-const title = "About Us — Promotion Hub";
+const title = "About Promotion Hub — Digital Marketing & Promotion Agency in Palani";
 const description =
-  "Meet Promotion Hub by VND Media Group in Anna Nagar, Palani—your dedicated video production and social media marketing partner.";
+  "Meet Promotion Hub by VND Media Group in Anna Nagar, Palani — your dedicated video production, brand promotion, and digital marketing partner.";
+const canonicalUrl = "https://www.promotionhub.co.in/about";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -18,7 +19,9 @@ export const Route = createFileRoute("/about")({
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
+      { property: "og:url", content: canonicalUrl },
     ],
+    links: [{ rel: "canonical", href: canonicalUrl }],
   }),
   component: AboutPage,
 });

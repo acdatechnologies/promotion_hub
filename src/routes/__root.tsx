@@ -12,7 +12,43 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { contact } from "../lib/site-data";
 import { Toaster } from "@/components/ui/sonner";
+
+const localBusinessSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: contact.brand,
+  url: `https://${contact.website}`,
+  email: contact.email,
+  telephone: `+${contact.whatsapp}`,
+  description:
+    "Best digital marketing, brand promotion, video production, and social media management agency in Palani by VND Media Group.",
+  parentOrganization: {
+    "@type": "Organization",
+    name: "VND Media Group",
+  },
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "1st Floor, VND Media Group, Anna Nagar",
+    addressLocality: "Palani",
+    addressRegion: "Tamil Nadu",
+    addressCountry: "IN",
+  },
+  areaServed: [
+    { "@type": "City", name: "Palani" },
+    { "@type": "City", name: "Dindigul" },
+    { "@type": "State", name: "Tamil Nadu" },
+  ],
+  knowsAbout: [
+    "Digital Marketing",
+    "Brand Promotion",
+    "Video Production Services",
+    "Promotional Reels",
+    "Social Media Management",
+    "Influencer Marketing",
+  ],
+});
 
 function NotFoundComponent() {
   return (
@@ -82,13 +118,35 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Promotion Hub — Your Neighborhood Social Media Partner" },
-      { name: "description", content: "Promotion Hub helps businesses grow with video production, content planning and social media management." },
+      {
+        title: "Promotion Hub — Best Digital Marketing, Brand Promotion & Video Services in Palani",
+      },
+      {
+        name: "description",
+        content:
+          "Promotion Hub in Palani offers brand promotion, digital marketing, promotional video production, reels, and social media management for local businesses.",
+      },
       { name: "author", content: "Promotion Hub" },
-      { property: "og:title", content: "Promotion Hub — Your Neighborhood Social Media Partner" },
-      { property: "og:description", content: "Promotion Hub helps businesses grow with video production, content planning and social media management." },
+      { property: "og:site_name", content: "Promotion Hub" },
+      { property: "og:locale", content: "en_IN" },
+      {
+        property: "og:title",
+        content:
+          "Promotion Hub — Best Digital Marketing, Brand Promotion & Video Services in Palani",
+      },
+      {
+        property: "og:description",
+        content:
+          "Promotion Hub in Palani offers brand promotion, digital marketing, promotional video production, reels, and social media management for local businesses.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: localBusinessSchema,
+      },
     ],
     links: [
       {

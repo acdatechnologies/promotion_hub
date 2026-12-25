@@ -6,9 +6,10 @@ import { OurWork } from "@/components/site/OurWork";
 import { PageLayout } from "@/components/site/PageLayout";
 import { PageHeader } from "@/components/site/shared";
 
-const title = "Industries — Promotion Hub";
+const title = "Industries We Promote in Palani — Video & Social Media Marketing | Promotion Hub";
 const description =
-  "Custom video concepts and social media strategies for healthcare, retail, real estate, jewellery, fashion, education and more.";
+  "Custom promotional video concepts and digital marketing strategies in Palani for healthcare, retail, real estate, jewellery, fashion, education, and more.";
+const canonicalUrl = "https://www.promotionhub.co.in/industries";
 
 export const Route = createFileRoute("/industries")({
   head: () => ({
@@ -17,7 +18,9 @@ export const Route = createFileRoute("/industries")({
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
+      { property: "og:url", content: canonicalUrl },
     ],
+    links: [{ rel: "canonical", href: canonicalUrl }],
   }),
   component: IndustriesPage,
 });

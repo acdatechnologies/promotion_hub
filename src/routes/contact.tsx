@@ -5,9 +5,10 @@ import { Contact } from "@/components/site/Contact";
 import { PageLayout } from "@/components/site/PageLayout";
 import { PageHeader } from "@/components/site/shared";
 
-const title = "Contact Us — Promotion Hub";
+const title = "Contact Promotion Hub Palani — Brand Promotion & Video Services";
 const description =
-  "Reach Promotion Hub in Anna Nagar, Palani by phone, WhatsApp or enquiry form to start your monthly social media growth plan.";
+  "Reach Promotion Hub in Anna Nagar, Palani by phone, WhatsApp, or enquiry form to start your brand promotion, digital marketing, and video production plan.";
+const canonicalUrl = "https://www.promotionhub.co.in/contact";
 
 export const Route = createFileRoute("/contact")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -19,7 +20,9 @@ export const Route = createFileRoute("/contact")({
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
+      { property: "og:url", content: canonicalUrl },
     ],
+    links: [{ rel: "canonical", href: canonicalUrl }],
   }),
   component: ContactPage,
 });

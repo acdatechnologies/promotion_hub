@@ -6,9 +6,10 @@ import { Packages } from "@/components/site/Packages";
 import { PageLayout } from "@/components/site/PageLayout";
 import { PageHeader } from "@/components/site/shared";
 
-const title = "Growth Packages — Promotion Hub";
+const title = "Social Media & Video Promotion Packages in Palani — Promotion Hub";
 const description =
-  "Monthly social media and video production packages—Bronze, Silver, Gold, Diamond and Platinum. Request a custom quote for your business.";
+  "Monthly digital marketing and video production packages in Palani — Bronze, Silver, Gold, Diamond, and Platinum. Request a custom quote for your business.";
+const canonicalUrl = "https://www.promotionhub.co.in/packages";
 
 export const Route = createFileRoute("/packages")({
   head: () => ({
@@ -17,7 +18,9 @@ export const Route = createFileRoute("/packages")({
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
+      { property: "og:url", content: canonicalUrl },
     ],
+    links: [{ rel: "canonical", href: canonicalUrl }],
   }),
   component: PackagesPage,
 });
