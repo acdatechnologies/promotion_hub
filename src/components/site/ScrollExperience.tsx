@@ -270,35 +270,60 @@ export function ScrollExperience() {
       className="relative h-[100svh] w-full overflow-hidden px-3 py-3 sm:px-6 sm:py-5"
     >
       <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[2rem] border border-ink/15 bg-ink text-background shadow-lift sm:rounded-[2.5rem]">
-        {/* Ambient Studio Glow */}
-        <div
-          className="pointer-events-none absolute inset-0 z-0"
-          style={{
-            background:
-              "radial-gradient(circle at 72% 48%, rgba(250, 204, 21, 0.14), transparent 55%), radial-gradient(circle at 18% 82%, rgba(250, 204, 21, 0.08), transparent 45%)",
-          }}
-          aria-hidden="true"
-        />
+        {/* Full-Card Background Slides */}
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          {growthStorySlides.map((slide, idx) => (
+            <div
+              key={slide.step}
+              ref={(el) => {
+                mediaSlideRefs.current[idx] = el;
+              }}
+              className="absolute inset-0 h-full w-full"
+            >
+              <img
+                src={slide.image}
+                alt={slide.imageAlt}
+                loading={idx === 0 ? "eager" : "lazy"}
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+          ))}
+          {/* Scrim overlays for text legibility across mobile and desktop */}
+          <div
+            className="absolute inset-0 z-10 bg-gradient-to-t from-ink/95 via-ink/75 to-ink/35 lg:bg-gradient-to-r lg:from-ink/95 lg:via-ink/70 lg:to-ink/15"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-ink/75 to-transparent"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-ink/90 via-ink/40 to-transparent"
+            aria-hidden="true"
+          />
+        </div>
 
-        {/* Top Bar: Eyebrow */}
+        {/* Top Bar: Eyebrow + Step Counter */}
         <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-5 pt-4 sm:px-10 sm:pt-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-background/15 bg-background/5 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-primary uppercase backdrop-blur-md sm:text-xs">
+          <div className="inline-flex items-center gap-2 rounded-full border border-background/15 bg-background/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-primary uppercase backdrop-blur-md sm:text-xs">
             <span className="size-2 animate-pulse rounded-full bg-primary" />
             Our 7-Step Growth Story
           </div>
+          <div className="rounded-full border border-background/15 bg-black/45 px-3 py-1 text-[11px] font-bold tracking-wider text-primary uppercase backdrop-blur-md sm:text-xs">
+            {activeStage + 1} / {growthStorySlides.length}
+          </div>
         </div>
 
-        {/* Main Split Stage: Story Copy (Left) + Sliding 3D Scene Frame (Right) */}
-        <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-4 px-5 py-2 sm:gap-8 sm:px-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
-          {/* Left: Sliding Text Panels */}
-          <div className="relative order-2 min-h-[220px] sm:min-h-[260px] lg:order-1 lg:min-h-[340px]">
+        {/* Main Stage: Story Copy over Full-Card Visual */}
+        <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-1 items-end px-5 py-4 sm:px-10 lg:items-center">
+          <div className="relative min-h-[240px] w-full max-w-xl sm:min-h-[280px] lg:min-h-[340px]">
             {growthStorySlides.map((slide, idx) => (
               <div
                 key={slide.step}
                 ref={(el) => {
                   textSlideRefs.current[idx] = el;
                 }}
-                className="absolute inset-0 flex flex-col justify-center"
+                className="absolute inset-0 flex flex-col justify-end lg:justify-center"
                 aria-hidden={activeStage !== idx}
               >
                 <span className="text-xs font-extrabold tracking-[0.22em] text-primary uppercase sm:text-sm">
@@ -313,7 +338,7 @@ export function ScrollExperience() {
                   {slide.lines.map((line) => (
                     <li
                       key={line}
-                      className="flex items-start gap-2.5 text-sm leading-snug text-background/85 sm:text-base lg:text-lg"
+                      className="flex items-start gap-2.5 text-sm leading-snug text-background/90 sm:text-base lg:text-lg"
                     >
                       <CheckCircle2
                         className="mt-0.5 size-4 shrink-0 text-primary sm:size-5"
@@ -325,40 +350,6 @@ export function ScrollExperience() {
                 </ul>
               </div>
             ))}
-          </div>
-
-          {/* Right: Horizontal Sliding 3D Illustrated Frame */}
-          <div className="relative order-1 mx-auto w-full max-w-[260px] sm:max-w-[330px] lg:order-2 lg:max-w-[430px]">
-            <div className="relative aspect-[4/5] max-h-[36svh] w-full overflow-hidden rounded-[1.5rem] border border-primary/30 bg-black/50 shadow-lift sm:max-h-[42svh] sm:rounded-[2rem] lg:max-h-[64svh]">
-              {growthStorySlides.map((slide, idx) => (
-                <div
-                  key={slide.step}
-                  ref={(el) => {
-                    mediaSlideRefs.current[idx] = el;
-                  }}
-                  className="absolute inset-0 h-full w-full"
-                >
-                  <img
-                    src={slide.image}
-                    alt={slide.imageAlt}
-                    loading={idx === 0 ? "eager" : "lazy"}
-                    className="h-full w-full object-cover object-center"
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 via-black/30 to-transparent"
-                    aria-hidden="true"
-                  />
-                  <div className="pointer-events-none absolute right-3.5 bottom-3 left-3.5 flex items-center justify-between text-[11px] font-bold tracking-wider text-white/90 uppercase">
-                    <span className="rounded-full bg-black/55 px-2.5 py-1 backdrop-blur-md">
-                      {slide.step} · {slide.label}
-                    </span>
-                    <span className="text-primary">
-                      {idx + 1} / {growthStorySlides.length}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
 

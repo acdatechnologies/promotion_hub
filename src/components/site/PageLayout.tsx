@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { FloatingWhatsApp } from "./FloatingWhatsApp";
 import { Footer } from "./Footer";
 import { MotionChrome } from "./MotionChrome";
 import { Navbar } from "./Navbar";
@@ -13,6 +14,7 @@ export function PageLayout({ children }: { children: ReactNode }) {
       <div className="relative z-10">
         <Footer />
       </div>
+      <FloatingWhatsApp />
     </div>
   );
 }

@@ -468,7 +468,7 @@ export const workReels = [
   {
     id: "DdgskvrxVeO",
     handle: "@promotionhub.inc",
-    title: "DR. ELAVARASAN · PHYSIO CLINIC",
+    title: "DR. SAM · PHYSIO CLINIC",
     description:
       "Doctor explainer sharing 10 daily habits to avoid neck and lower back pain from long phone use and sitting.",
     tags: ["HEALTHCARE", "DOCTOR EXPLAINER"],

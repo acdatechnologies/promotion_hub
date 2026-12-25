@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
-import { ArrowUpRight, Clapperboard, Flame, MessageSquareText, Sparkles, Store, UserCheck, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Clapperboard, Flame, MessageSquareText, Store, TrendingUp, UserCheck, type LucideIcon } from "lucide-react";
 
 import { ensureGsap, gsap, prefersReducedMotion } from "@/lib/gsap-motion";
 import { homeFormats } from "@/lib/site-data";
 import { SplitWords, useSectionMotion } from "./MotionPrimitives";
 import { Eyebrow, PillRouterLink } from "./shared";
 
-const formatIcons: LucideIcon[] = [Store, UserCheck, Flame, Clapperboard, MessageSquareText, Sparkles];
+const formatIcons: LucideIcon[] = [Store, UserCheck, Flame, Clapperboard, MessageSquareText, TrendingUp];
 
 export function HomeFormats() {
   const sectionRef = useRef<HTMLElement>(null);
