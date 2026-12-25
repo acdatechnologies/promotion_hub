@@ -53,7 +53,7 @@ export function HomeHighlights() {
           <SectionHeading
             eyebrow="Explore Promotion Hub"
             align="left"
-            sub="Every part of your monthly social media engine—organized, transparent, and built for local growth."
+            sub="Every part of your monthly social media engine: organized, transparent, and built for local growth."
           >
             <SplitWords text="Everything You Need," />{" "}
             <span className="serif-accent">

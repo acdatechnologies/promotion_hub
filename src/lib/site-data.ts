@@ -229,7 +229,7 @@ export const homeHighlights = [
     eyebrow: "About Us",
     title: "Built for Local Brands",
     description:
-      "From VND Media Group in Anna Nagar, Palani—one dedicated team handling strategy, shoots, edits and publishing.",
+      "From VND Media Group in Anna Nagar, Palani: one dedicated team handling strategy, shoots, edits and publishing.",
     to: "/about",
     cta: "Meet Promotion Hub",
   },
@@ -253,7 +253,7 @@ export const homeHighlights = [
     eyebrow: "Packages",
     title: "5 Growth Packages",
     description:
-      "Five structured monthly packages delivering 8 to 24 videos per month—request a custom quote for your business.",
+      "Five structured monthly packages delivering 8 to 24 videos per month. Request a custom quote for your business.",
     to: "/packages",
     cta: "Compare Packages",
   },
@@ -307,7 +307,7 @@ export const packageFaqs = [
   },
   {
     q: "Can we shoot videos in Tamil, English or both?",
-    a: "Yes. Our scriptwriters and editors create content in Tamil, English or Tanglish—complete with on-screen captions matched to your local audience.",
+    a: "Yes. Our scriptwriters and editors create content in Tamil, English or Tanglish, complete with on-screen captions matched to your local audience.",
   },
   {
     q: "Are revisions included if we want changes to an edit?",
@@ -343,21 +343,21 @@ export const homeTestimonials = [
       "Before Promotion Hub, we posted once in two weeks. Now 16 reels go out every month on time, and walk-in customers actually mention seeing our bridal collection on Instagram.",
     author: "Karthik Raja",
     role: "Managing Partner · Jewellery Showroom, Palani",
-    metric: "3x Monthly Reach",
+    metric: "16 Reels / Month",
   },
   {
     quote:
       "Their team handles the Tamil scripts, comes to our clinic for one batch shoot, and manages everything from editing to WhatsApp enquiry hooks. Zero headache for our doctors.",
     author: "Dr. Meenakshi Sundaram",
-    role: "Founder · Dental & Skin Care Clinic",
-    metric: "+140% WhatsApp Leads",
+    role: "Founder · Dental & Skin Care Clinic, Palani",
+    metric: "Batch-Shot Monthly",
   },
   {
     quote:
       "Clean editing, consistent festival campaigns, and clear monthly reports. It feels like having an in-house media team without hiring four separate people.",
     author: "Senthil Kumar",
-    role: "Director · Silk & Textile Store",
-    metric: "12–20 Reels / Month",
+    role: "Director · Silk & Textile Store, Palani",
+    metric: "Full Account Handling",
   },
 ] as const;
 
@@ -373,7 +373,7 @@ export const homeChallenges = [
     problem: "“No time to shoot between running my business.”",
     solutionTitle: "Batch-Shot on Your Schedule",
     solution:
-      "We visit your showroom, clinic, or office on agreed shoot days and capture a full month of reels efficiently—no dancing or awkward trends required.",
+      "We visit your showroom, clinic, or office on agreed shoot days and capture a full month of reels efficiently. No dancing or awkward trends required.",
   },
   {
     problem: "“Our posts get random views, not local enquiries.”",
@@ -385,7 +385,7 @@ export const homeChallenges = [
     problem: "“Managing separate freelancers is exhausting.”",
     solutionTitle: "One Team Under One Roof",
     solution:
-      "Strategy, script writing, filming, editing, account handling, scheduled publishing, and monthly reports—all handled by VND Media Group in Palani.",
+      "Strategy, script writing, filming, editing, account handling, scheduled publishing, and monthly reports, all handled by VND Media Group in Palani.",
   },
 ] as const;
 

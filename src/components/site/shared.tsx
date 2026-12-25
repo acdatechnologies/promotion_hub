@@ -107,19 +107,7 @@ export function PageHeader({
 
   return (
     <section className="relative isolate overflow-hidden border-b border-border/60 px-4 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12 lg:pt-20 lg:pb-16">
-      <div className="glow pulse-glow -top-24 right-[-10%] -z-10 size-[28rem] opacity-55 sm:size-[34rem]" aria-hidden="true" />
-      <div
-        className="spin-slow pointer-events-none absolute top-6 -right-14 -z-10 size-[14rem] rounded-full border border-dashed border-amber/30 sm:top-8 sm:-right-8 sm:size-[18rem] lg:top-10 lg:right-[6%] lg:size-[22rem]"
-        aria-hidden="true"
-      >
-        <span className="absolute -top-1.5 left-1/2 size-2.5 -translate-x-1/2 rounded-full bg-primary shadow-icon" />
-      </div>
-      <div
-        className="spin-reverse-slow pointer-events-none absolute top-14 -right-6 -z-10 size-[9.5rem] rounded-full border border-amber/25 sm:top-16 sm:right-0 sm:size-[12.5rem] lg:top-20 lg:right-[10%] lg:size-[15rem]"
-        aria-hidden="true"
-      >
-        <span className="absolute -bottom-1 left-1/2 size-2 -translate-x-1/2 rounded-full bg-amber" />
-      </div>
+      <div className="glow -top-24 right-[-10%] -z-10 size-[26rem] opacity-35 sm:size-[30rem]" aria-hidden="true" />
 
       <div
         className={cn(
@@ -128,7 +116,6 @@ export function PageHeader({
         )}
       >
         <div className="relative">
-          <Sparkle className="sparkle-twinkle absolute -top-4 right-4 size-5 sm:right-auto sm:left-[58%]" />
           <div className="hero-enter" style={{ "--delay": "0ms" } as CSSProperties}>
             <Eyebrow>{eyebrow}</Eyebrow>
           </div>
@@ -155,7 +142,6 @@ export function PageHeader({
             onMouseEnter={() => playHeaderVideo(true)}
             onMouseLeave={pauseHeaderVideo}
           >
-            <Sparkle className="sparkle-twinkle absolute -top-3 -right-3 z-20 size-5 text-amber" />
             <div className="group relative aspect-[9/16] overflow-hidden rounded-[1.75rem] border border-border bg-ink shadow-lift">
               <video
                 ref={videoRef}
@@ -204,12 +190,11 @@ export function PageHeader({
             className="hero-enter relative mx-auto w-full max-w-[360px] sm:max-w-[460px] lg:max-w-none"
             style={{ "--delay": "160ms" } as CSSProperties}
           >
-            <Sparkle className="sparkle-twinkle absolute -top-2 -right-2 z-10 size-5 text-amber" />
             <img
               src={image}
               alt={imageAlt}
               fetchPriority="high"
-              className="float-slow h-auto w-full mix-blend-multiply"
+              className="h-auto w-full rounded-3xl object-cover shadow-soft"
             />
           </div>
         ) : null}
